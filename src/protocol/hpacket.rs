@@ -1,8 +1,8 @@
-use encoding::all::ISO_8859_1;
-use encoding::{DecoderTrap, EncoderTrap, Encoding};
-use crate::services::packetinfo::packetinfomanager::PacketInfoManager;
 use super::hdirection::HDirection;
 use super::vars::packetvariable::PacketVariable;
+use crate::services::packetinfo::packetinfomanager::PacketInfoManager;
+use encoding::all::ISO_8859_1;
+use encoding::{DecoderTrap, EncoderTrap, Encoding};
 
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub struct HPacket {
@@ -11,7 +11,7 @@ pub struct HPacket {
     pub read_index: usize,
 
     pub identifier: String,
-    pub identifier_direction: HDirection
+    pub identifier_direction: HDirection,
 }
 
 impl Default for HPacket {
@@ -21,24 +21,27 @@ impl Default for HPacket {
             packet_in_bytes: vec![0, 0, 0, 2, 0, 0],
             read_index: 6,
             identifier: String::from(""),
-            identifier_direction: HDirection::None
+            identifier_direction: HDirection::None,
         }
     }
 }
 
 impl HPacket {
     pub fn from_bytes(bytes: Vec<u8>) -> Self {
-        let mut res = HPacket::default();
-        res.packet_in_bytes = bytes.clone();
+        let mut res = HPacket {
+            packet_in_bytes: bytes,
+            ..Default::default()
+        };
         res.fix_length();
         res
     }
 
     pub fn from_packet(packet: HPacket) -> Self {
-        let mut res = HPacket::default();
-        res.packet_in_bytes = packet.packet_in_bytes.clone();
-        res.is_edited = packet.is_edited;
-        res
+        HPacket {
+            is_edited: packet.is_edited,
+            packet_in_bytes: packet.packet_in_bytes,
+            ..Default::default()
+        }
     }
 
     pub fn from_header_id(header_id: i16) -> Self {
@@ -56,17 +59,19 @@ impl HPacket {
     }
 
     pub fn from_identifier_and_direction(identifier: String, direction: HDirection) -> HPacket {
-        let mut res = HPacket::default();
-        res.identifier = identifier.clone();
-        res.identifier_direction = direction.clone();
-        res
+        HPacket {
+            identifier,
+            identifier_direction: direction,
+            ..Default::default()
+        }
     }
 
     pub fn from_string(s: String) -> HPacket {
-        let mut res = HPacket::default();
-        res.is_edited = s.chars().nth(0).unwrap() == '1';
-        res.packet_in_bytes = ISO_8859_1.encode(&s[1..], EncoderTrap::Ignore).unwrap();
-        res
+        HPacket {
+            is_edited: s.chars().nth(0).unwrap() == '1',
+            packet_in_bytes: ISO_8859_1.encode(&s[1..], EncoderTrap::Ignore).unwrap(),
+            ..Default::default()
+        }
     }
 
     pub fn get_bytes_available(&mut self) -> usize {
@@ -74,21 +79,32 @@ impl HPacket {
     }
 
     pub fn eof(&mut self) -> i8 {
-        if self.read_index < self.packet_in_bytes.len() { 0 }
-        else if self.read_index > self.packet_in_bytes.len() { 2 }
-        else { 1 }
+        if self.read_index < self.packet_in_bytes.len() {
+            0
+        } else if self.read_index > self.packet_in_bytes.len() {
+            2
+        } else {
+            1
+        }
     }
 
     pub(crate) fn can_complete(&mut self, manager: PacketInfoManager) -> bool {
-        if self.is_corrupted() || self.identifier == "" || self.identifier_direction == HDirection::None {
+        if self.is_corrupted()
+            || self.identifier.is_empty()
+            || self.identifier_direction == HDirection::None
+        {
             return false;
         }
 
-        let packet_info = manager.clone()
+        let packet_info = manager
+            .clone()
             .get_packet_info_from_name(self.identifier_direction.clone(), self.identifier.clone())
-            .or(manager.clone().get_packet_info_from_hash(self.identifier_direction.clone(), self.identifier.clone()));
+            .or(manager.clone().get_packet_info_from_hash(
+                self.identifier_direction.clone(),
+                self.identifier.clone(),
+            ));
 
-        return packet_info.is_some();
+        packet_info.is_some()
     }
 
     pub fn can_send_to_client(&mut self) -> bool {
@@ -100,13 +116,20 @@ impl HPacket {
     }
 
     pub(crate) fn complete_packet(&mut self, manager: PacketInfoManager) {
-        if self.is_corrupted() || self.identifier == "" || self.identifier_direction == HDirection::None {
+        if self.is_corrupted()
+            || self.identifier.is_empty()
+            || self.identifier_direction == HDirection::None
+        {
             return;
         }
 
-        let packet_info = manager.clone()
+        let packet_info = manager
+            .clone()
             .get_packet_info_from_name(self.identifier_direction.clone(), self.identifier.clone())
-            .or(manager.clone().get_packet_info_from_hash(self.identifier_direction.clone(), self.identifier.clone()));
+            .or(manager.clone().get_packet_info_from_hash(
+                self.identifier_direction.clone(),
+                self.identifier.clone(),
+            ));
 
         if packet_info.is_none() {
             return;
@@ -116,7 +139,7 @@ impl HPacket {
     }
 
     pub fn is_complete(&mut self) -> bool {
-        self.identifier == ""
+        self.identifier.is_empty()
     }
 
     pub fn get_bytes(&self) -> Vec<u8> {
@@ -149,11 +172,11 @@ impl HPacket {
 
     pub fn read_bytes(&mut self, length: usize) -> Vec<u8> {
         self.read_index += length;
-        self.packet_in_bytes[self.read_index-length..self.read_index].to_vec()
+        self.packet_in_bytes[self.read_index - length..self.read_index].to_vec()
     }
 
     pub fn read_bytes_at(&mut self, length: usize, index: usize) -> Vec<u8> {
-        self.packet_in_bytes[index..index+length].to_vec()
+        self.packet_in_bytes[index..index + length].to_vec()
     }
 
     pub fn read<T: PacketVariable>(&mut self) -> T {
@@ -184,7 +207,7 @@ impl HPacket {
     pub fn replace_bytes(&mut self, index: usize, bytes: Vec<u8>) {
         let mut res = self.packet_in_bytes[..index].to_vec();
         res.extend(bytes.clone());
-        res.extend(self.packet_in_bytes[index+bytes.len()..].to_vec());
+        res.extend(self.packet_in_bytes[index + bytes.len()..].to_vec());
         self.packet_in_bytes = res.clone();
         self.is_edited = true;
         self.fix_length();
@@ -222,6 +245,9 @@ impl HPacket {
     }
 
     pub fn stringify(&self) -> String {
-        if self.is_edited { "1" } else { "0" }.to_string() + &*ISO_8859_1.decode(&self.packet_in_bytes[..], DecoderTrap::Ignore).unwrap()
+        if self.is_edited { "1" } else { "0" }.to_string()
+            + &*ISO_8859_1
+                .decode(&self.packet_in_bytes[..], DecoderTrap::Ignore)
+                .unwrap()
     }
 }

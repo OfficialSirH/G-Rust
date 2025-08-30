@@ -1,9 +1,14 @@
-use std::thread;
 use g_rust::extension::extension::Extension;
-use g_rust::extension::parsers::incoming::{Objects, WiredFurniAction, WiredFurniAddon, WiredFurniCondition, WiredFurniSelector, WiredFurniTrigger};
-use g_rust::extension::parsers::outgoing::{UpdateAction, UpdateAddon, UpdateCondition, UpdateSelector, UpdateTrigger};
+use g_rust::extension::parsers::incoming::{
+    Objects, WiredFurniAction, WiredFurniAddon, WiredFurniCondition, WiredFurniSelector,
+    WiredFurniTrigger,
+};
+use g_rust::extension::parsers::outgoing::{
+    UpdateAction, UpdateAddon, UpdateCondition, UpdateSelector, UpdateTrigger,
+};
 use g_rust::protocol::hmessage::HMessage;
 use g_rust::protocol::vars::legacy::LegacyId;
+use std::thread;
 
 #[derive(Debug, Default)]
 struct Test {}
@@ -12,6 +17,7 @@ fn main() {
     let mut ext: Extension<Test> = Extension::new();
     ext.info.name = String::from("G-Rust Test Extension");
     ext.intercept(on_objects);
+    ext.connect();
     // ext.intercept(on_selector_def);
     // ext.intercept(on_condition_def);
     // ext.intercept(on_action_def);
@@ -22,13 +28,13 @@ fn main() {
     // ext.intercept(on_save_action);
     // ext.intercept(on_save_trigger);
     // ext.intercept(on_save_addon);
-    thread::spawn(move || {
-        ext.run();
+    thread::spawn(move || loop {
+        ext.read();
     });
 }
 
 fn on_objects(_ext: &mut Extension<Test>, _msg: &mut HMessage, objects: &mut Objects) {
-    let mut ids: Vec<i64>= objects.clone().objects.into_iter().map(| f | *f.id).collect();
+    let mut ids: Vec<i64> = objects.clone().objects.into_iter().map(|f| *f.id).collect();
     ids.sort();
     println!("All ids:    ({}) {:?}", ids.len(), ids);
     ids.dedup();

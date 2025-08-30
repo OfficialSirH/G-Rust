@@ -1,25 +1,37 @@
-use std::fmt::{Debug, Display, Formatter};
-use std::ops::{Deref, DerefMut};
+use crate::protocol::vars::packetvariable::PacketVariable;
 use encoding::all::ISO_8859_1;
 use encoding::{DecoderTrap, EncoderTrap, Encoding};
-use crate::protocol::vars::packetvariable::PacketVariable;
+use std::fmt::{Debug, Display, Formatter};
+use std::ops::{Deref, DerefMut};
 
 pub struct LongString(pub String);
 
-impl LongString {
-    pub fn from(s: &str) -> LongString {
-        LongString(String::from(s))
+impl From<&str> for LongString {
+    fn from(value: &str) -> Self {
+        LongString(String::from(value))
     }
 }
 
 impl PacketVariable for LongString {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let s_size = u32::from_packet(bytes.clone()).0 as usize;
-        (Self(ISO_8859_1.decode(&bytes[4..4+s_size], DecoderTrap::Ignore).expect("Couldn't read string")), 4+s_size)
+        (
+            Self(
+                ISO_8859_1
+                    .decode(&bytes[4..4 + s_size], DecoderTrap::Ignore)
+                    .expect("Couldn't read string"),
+            ),
+            4 + s_size,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
-        let bytes = ISO_8859_1.encode(&self.0, EncoderTrap::Ignore).expect("Couldn't encode string");
+        let bytes = ISO_8859_1
+            .encode(&self.0, EncoderTrap::Ignore)
+            .expect("Couldn't encode string");
         let len = bytes.len() as u32;
         let mut res = len.to_packet();
         res.extend(bytes);
@@ -41,7 +53,7 @@ impl DerefMut for LongString {
     }
 }
 
-impl Debug for LongString{
+impl Debug for LongString {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}", self.0)
     }

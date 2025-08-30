@@ -1,9 +1,9 @@
+use crate::protocol::hpacket::HPacket;
+use crate::protocol::vars::legacy::LegacyLength;
 use core::mem::size_of;
 use std::collections::HashMap;
 use std::fmt::Debug;
 use std::hash::Hash;
-use crate::protocol::hpacket::HPacket;
-use crate::protocol::vars::legacy::LegacyLength;
 
 pub trait PacketVariable {
     /// Reads a variable from the beginning of the given bytes vector
@@ -11,12 +11,17 @@ pub trait PacketVariable {
     /// # Arguments
     ///
     ///
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized;
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized;
     fn to_packet(&self) -> Vec<u8>;
 }
 
 fn to_sized_array<T: Clone + Debug, const N: usize>(v: Vec<T>) -> [T; N] {
-    v[..N].to_vec().try_into().expect("Not enough byte lefts to read")
+    v[..N]
+        .to_vec()
+        .try_into()
+        .expect("Not enough byte lefts to read")
 }
 
 macro_rules! impl_packet_variable {
@@ -42,15 +47,19 @@ impl PacketVariable for bool {
     }
 
     fn to_packet(&self) -> Vec<u8> {
-        if *self { vec![1] } else { vec![0] }
+        if *self {
+            vec![1]
+        } else {
+            vec![0]
+        }
     }
 }
 
 impl PacketVariable for String {
     fn from_packet(bytes: Vec<u8>) -> (Self, usize) {
         let s_size = u16::from_packet(bytes.clone()).0 as usize;
-        let s = String::from_utf8(bytes[2..2+s_size].to_vec()).expect("Couldn't read string");
-        (s, 2+s_size)
+        let s = String::from_utf8(bytes[2..2 + s_size].to_vec()).expect("Couldn't read string");
+        (s, 2 + s_size)
     }
 
     fn to_packet(&self) -> Vec<u8> {
@@ -63,7 +72,10 @@ impl PacketVariable for String {
 }
 
 impl<T: PacketVariable + Clone> PacketVariable for Vec<T> {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
         let mut res: Vec<T> = Vec::new();
 
@@ -87,8 +99,13 @@ impl<T: PacketVariable + Clone> PacketVariable for Vec<T> {
     }
 }
 
-impl<K: PacketVariable + Clone + Eq + Hash, V: PacketVariable + Clone> PacketVariable for HashMap<K, V> {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+impl<K: PacketVariable + Clone + Eq + Hash, V: PacketVariable + Clone> PacketVariable
+    for HashMap<K, V>
+{
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
         let mut res: HashMap<K, V> = HashMap::new();
 
@@ -193,8 +210,11 @@ macro_rules! impl_packet_array_variable {
 impl_packet_array_variable! { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 }
 
 impl<T: PacketVariable> PacketVariable for Option<T> {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
-        if bytes.len() > 0 {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
+        if !bytes.is_empty() {
             let (res, size) = T::from_packet(bytes);
             (Some(res), size)
         } else {

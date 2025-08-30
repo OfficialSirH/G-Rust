@@ -1,22 +1,22 @@
-use std::cmp::max;
-use std::collections::HashMap;
 use crate::extension::parsers::stuffdata::StuffData;
 use crate::protocol::hpacket::HPacket;
-use crate::protocol::vars::legacy::{LegacyId, LegacyLength, LegacyDouble, LegacyStringId};
+use crate::protocol::vars::legacy::{LegacyDouble, LegacyId, LegacyLength, LegacyStringId};
 use crate::protocol::vars::packetvariable::PacketVariable;
+use std::cmp::max;
+use std::collections::HashMap;
 
 // WIN63-202307010021-160474147
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq, Eq)]
 pub struct FurnitureProductItem {
     pub product_code: String,
-    pub furniture_class_name: String
+    pub furniture_class_name: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct OutgoingIngredient {
     pub count: i32,
-    pub furniture_class_name: String
+    pub furniture_class_name: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -39,7 +39,7 @@ pub struct ExtendedProfileData {
     pub _unused2: Option<i32>,
     pub star_gem_count: Option<i32>,
     pub _unused3: Option<bool>,
-    pub _unused4: Option<bool>
+    pub _unused4: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -51,7 +51,7 @@ pub struct HabboGroupEntryData {
     pub secondary_color: String,
     pub favourite: bool,
     pub owner_id: LegacyId,
-    pub has_forum: bool
+    pub has_forum: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -60,28 +60,28 @@ pub struct MemberData {
     pub user_id: LegacyId,
     pub user_name: String,
     pub figure: String,
-    pub member_since: String
+    pub member_since: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct GuildCreationData {
     pub cost_in_credits: i32,
     pub owned_rooms: Vec<RoomEntryData>,
-    pub badge_settings: Vec<GuildBadgeSettings>
+    pub badge_settings: Vec<GuildBadgeSettings>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct RoomEntryData {
     pub room_id: LegacyId,
     pub room_name: String,
-    pub has_controllers: bool
+    pub has_controllers: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct GuildBadgeSettings {
     pub part_id: i32,
     pub color_id: i32,
-    pub position: i32
+    pub position: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -92,7 +92,7 @@ pub struct GuildEditData {
     pub group_name: String,
     pub group_desc: String,
     pub base_room_id: LegacyId,
-    pub primary_color_id: i32, // Might be just a LegacyId
+    pub primary_color_id: i32,   // Might be just a LegacyId
     pub secondary_color_id: i32, // Might be just a LegacyId
     pub guild_type: i32,
     pub guild_rights_level: i32,
@@ -100,7 +100,7 @@ pub struct GuildEditData {
     pub url: String,
     pub badge_settings: Vec<GuildBadgeSettings>,
     pub badge_code: String,
-    pub membership_count: i32
+    pub membership_count: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -113,7 +113,7 @@ pub struct BadgePartData {
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct GuildColorData {
     pub id: i32, // Might be a LegacyId
-    pub color: String
+    pub color: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -128,7 +128,7 @@ pub struct GuildMemberData {
     pub page_size: i32,
     pub page_index: i32,
     pub search_type: i32,
-    pub user_name_filter: String
+    pub user_name_filter: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -150,7 +150,7 @@ pub struct HabboGroupDetailsData {
     pub open_details: bool,
     pub members_can_decorate: bool,
     pub pending_member_count: i32, // Might be a LegacyLength
-    pub has_board: bool
+    pub has_board: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -158,16 +158,16 @@ pub struct PetData {
     pub id: LegacyId,
     pub name: String,
     pub figure_data: PetFigureData,
-    pub level: i32
+    pub level: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct PetFigureData {
-    pub type_id: i32, // Might be a LegacyId
+    pub type_id: i32,    // Might be a LegacyId
     pub palette_id: i32, // Might be a LegacyId
     pub color: String,
     pub breed_id: i32, // Might be a LegacyId
-    pub custom_parts: Vec<(i32, i32, i32)>
+    pub custom_parts: Vec<(i32, i32, i32)>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -176,7 +176,7 @@ pub struct RelationshipStatusInfoData {
     pub friend_count: i32,
     pub random_friend_id: LegacyId,
     pub random_friend_name: String,
-    pub random_friend_figure: String
+    pub random_friend_figure: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -189,14 +189,14 @@ pub struct ScrKickbackData {
     pub total_credits_spent: i32,
     pub credit_reward_for_streak_bonus: i32,
     pub credit_reward_for_monthly_spent: i32,
-    pub time_until_payday: i32
+    pub time_until_payday: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct RoomQueueSet {
     pub name: String,
-    pub target: i32, // Might be a LegacyId
-    pub queue: HashMap<String, i32> // Might be <String, LegacyId
+    pub target: i32,                 // Might be a LegacyId
+    pub queue: HashMap<String, i32>, // Might be <String, LegacyId
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -212,7 +212,7 @@ pub struct BaseForumData {
     pub last_message_id: i32, // Might be a LegacyId
     pub last_message_author_id: LegacyId,
     pub last_message_author_name: String,
-    pub last_message_time_as_seconds_ago: i32
+    pub last_message_time_as_seconds_ago: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -228,7 +228,7 @@ pub struct ExtendedForumData {
     pub moderate_permission_error: String,
     pub report_permissions_error: String,
     pub can_change_settings: bool,
-    pub is_staff: bool
+    pub is_staff: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -249,7 +249,7 @@ pub struct ThreadData {
     pub state: i8,
     pub admin_id: LegacyId,
     pub admin_name: String,
-    pub admin_operation_time_as_seconds_ago: i32
+    pub admin_operation_time_as_seconds_ago: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -265,7 +265,7 @@ pub struct MessageData {
     pub admin_id: LegacyId,
     pub admin_name: String,
     pub admin_operation_time_as_seconds_ago: i32,
-    pub author_post_count: i32
+    pub author_post_count: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -274,19 +274,19 @@ pub struct AchievementResolutionData {
     pub level: i32,
     pub badge_id: String,
     pub required_level: i32,
-    pub state: i32
+    pub state: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct CategoriesWithVisitorCountData {
-    pub categories: Vec<CategoriesWithVisitorCountDataEntry>
+    pub categories: Vec<CategoriesWithVisitorCountDataEntry>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct CategoriesWithVisitorCountDataEntry {
     pub category_id: i32, // Might be a LegacyId
     pub current_user_count: i32,
-    pub max_user_count: i32
+    pub max_user_count: i32,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -313,56 +313,117 @@ pub struct GuestRoomData {
     pub room_ad_expires_in_min: Option<i32>,
     pub show_owner: bool,
     pub allow_pets: bool,
-    pub display_room_entry_ad: bool
+    pub display_room_entry_ad: bool,
 }
 
 impl PacketVariable for GuestRoomData {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
-        let (flat_id, room_name, owner_id, owner_name, door_mode, user_count, max_user_count,
-            description, trade_mode, score, ranking, category_id, tags) = packet.read();
+        let (
+            flat_id,
+            room_name,
+            owner_id,
+            owner_name,
+            door_mode,
+            user_count,
+            max_user_count,
+            description,
+            trade_mode,
+            score,
+            ranking,
+            category_id,
+            tags,
+        ) = packet.read();
 
         let multi_use: i32 = packet.read();
 
-        let official_room_pic_ref =
-            if (multi_use & 1) > 0 { Some(packet.read()) }
-            else { None };
+        let official_room_pic_ref = if (multi_use & 1) > 0 {
+            Some(packet.read())
+        } else {
+            None
+        };
 
-        let (habbo_group_id, group_name, group_badge_code) =
-            if (multi_use & 2) > 0 { packet.read() }
-            else { (None, None, None) };
+        let (habbo_group_id, group_name, group_badge_code) = if (multi_use & 2) > 0 {
+            packet.read()
+        } else {
+            (None, None, None)
+        };
 
-        let (room_ad_name, room_ad_description, room_ad_expires_in_min) =
-            if (multi_use & 4) > 0 { packet.read() }
-            else { (None, None, None) };
+        let (room_ad_name, room_ad_description, room_ad_expires_in_min) = if (multi_use & 4) > 0 {
+            packet.read()
+        } else {
+            (None, None, None)
+        };
 
         let show_owner = (multi_use & 8) > 0;
         let allow_pets = (multi_use & 16) > 0;
         let display_room_entry_ad = (multi_use & 32) > 0;
 
-        ( Self { flat_id, room_name, owner_id, owner_name, door_mode, user_count, max_user_count,
-            description, trade_mode, score, ranking, category_id, tags, official_room_pic_ref,
-            habbo_group_id, group_name, group_badge_code, room_ad_name, room_ad_description,
-            room_ad_expires_in_min, show_owner, allow_pets, display_room_entry_ad },
-          packet.read_index - 6
+        (
+            Self {
+                flat_id,
+                room_name,
+                owner_id,
+                owner_name,
+                door_mode,
+                user_count,
+                max_user_count,
+                description,
+                trade_mode,
+                score,
+                ranking,
+                category_id,
+                tags,
+                official_room_pic_ref,
+                habbo_group_id,
+                group_name,
+                group_badge_code,
+                room_ad_name,
+                room_ad_description,
+                room_ad_expires_in_min,
+                show_owner,
+                allow_pets,
+                display_room_entry_ad,
+            },
+            packet.read_index - 6,
         )
     }
 
     fn to_packet(&self) -> Vec<u8> {
         let mut packet = HPacket::from_header_id(0);
-        packet.append((self.flat_id, self.room_name.clone(), self.owner_id,
-                       self.owner_name.clone(), self.door_mode, self.user_count,
-                       self.max_user_count, self.description.clone(), self.trade_mode,
-                       self.score, self.ranking, self.category_id, self.tags.clone()));
+        packet.append((
+            self.flat_id,
+            self.room_name.clone(),
+            self.owner_id,
+            self.owner_name.clone(),
+            self.door_mode,
+            self.user_count,
+            self.max_user_count,
+            self.description.clone(),
+            self.trade_mode,
+            self.score,
+            self.ranking,
+            self.category_id,
+            self.tags.clone(),
+        ));
 
         let mut multi_use = 0;
         if self.official_room_pic_ref.is_some() {
             multi_use |= 1;
         }
-        if self.habbo_group_id.is_some() && self.group_name.is_some() && self.group_badge_code.is_some() {
+        if self.habbo_group_id.is_some()
+            && self.group_name.is_some()
+            && self.group_badge_code.is_some()
+        {
             multi_use |= 2;
         }
-        if self.room_ad_name.is_some() && self.room_ad_description.is_some() && self.room_ad_expires_in_min.is_some() {
+        if self.room_ad_name.is_some()
+            && self.room_ad_description.is_some()
+            && self.room_ad_expires_in_min.is_some()
+        {
             multi_use |= 4;
         }
         if self.show_owner {
@@ -379,11 +440,25 @@ impl PacketVariable for GuestRoomData {
         if self.official_room_pic_ref.is_some() {
             packet.append(self.official_room_pic_ref.clone());
         }
-        if self.habbo_group_id.is_some() && self.group_name.is_some() && self.group_badge_code.is_some() {
-            packet.append((self.habbo_group_id, self.group_name.clone(), self.group_badge_code.clone()));
+        if self.habbo_group_id.is_some()
+            && self.group_name.is_some()
+            && self.group_badge_code.is_some()
+        {
+            packet.append((
+                self.habbo_group_id,
+                self.group_name.clone(),
+                self.group_badge_code.clone(),
+            ));
         }
-        if self.room_ad_name.is_some() && self.room_ad_description.is_some() && self.room_ad_expires_in_min.is_some() {
-            packet.append((self.room_ad_name.clone(), self.room_ad_description.clone(), self.room_ad_expires_in_min));
+        if self.room_ad_name.is_some()
+            && self.room_ad_description.is_some()
+            && self.room_ad_expires_in_min.is_some()
+        {
+            packet.append((
+                self.room_ad_name.clone(),
+                self.room_ad_description.clone(),
+                self.room_ad_expires_in_min,
+            ));
         }
 
         packet.get_bytes()[6..].to_vec()
@@ -394,7 +469,7 @@ impl PacketVariable for GuestRoomData {
 pub struct RoomModerationSettings {
     pub who_can_mute: i32,
     pub who_can_kick: i32,
-    pub who_can_ban: i32
+    pub who_can_ban: i32,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -402,24 +477,40 @@ pub struct GuestRoomSearchResultData {
     pub search_type: i32,
     pub search_param: String,
     pub rooms: Vec<GuestRoomData>,
-    pub ad: Option<OfficialRoomEntryData>
+    pub ad: Option<OfficialRoomEntryData>,
 }
 
 impl PacketVariable for GuestRoomSearchResultData {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
         let (search_type, search_param, rooms, has_ad) = packet.read();
         let ad = if has_ad { packet.read() } else { None };
 
-        (GuestRoomSearchResultData { search_type, search_param, rooms, ad }, packet.read_index - 6)
+        (
+            GuestRoomSearchResultData {
+                search_type,
+                search_param,
+                rooms,
+                ad,
+            },
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
         let mut packet = HPacket::from_header_id(0);
 
-        packet.append((self.search_type, self.search_param.clone(), self.rooms.clone(),
-                       self.ad.is_some(), self.ad.clone()));
+        packet.append((
+            self.search_type,
+            self.search_param.clone(),
+            self.rooms.clone(),
+            self.ad.is_some(),
+            self.ad.clone(),
+        ));
 
         packet.get_bytes()[6..].to_vec()
     }
@@ -438,15 +529,27 @@ pub struct OfficialRoomEntryData {
     pub entry_type: i32,
     pub tag: Option<String>,
     pub guest_room_data: Option<GuestRoomData>,
-    pub open: Option<bool>
+    pub open: Option<bool>,
 }
 
 impl PacketVariable for OfficialRoomEntryData {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
-        let (index, popup_caption, popup_desc, show_details, pic_text,
-            pic_ref, folder_id, user_count, entry_type) = packet.read();
+        let (
+            index,
+            popup_caption,
+            popup_desc,
+            show_details,
+            pic_text,
+            pic_ref,
+            folder_id,
+            user_count,
+            entry_type,
+        ) = packet.read();
 
         let (mut tag, mut guest_room_data, mut open) = (None, None, None);
         if entry_type == 1 {
@@ -458,18 +561,38 @@ impl PacketVariable for OfficialRoomEntryData {
         }
 
         (
-            OfficialRoomEntryData { index, popup_caption, popup_desc, show_details, pic_text,
-                pic_ref, folder_id, user_count, entry_type, tag, guest_room_data, open },
-            packet.read_index - 6
+            OfficialRoomEntryData {
+                index,
+                popup_caption,
+                popup_desc,
+                show_details,
+                pic_text,
+                pic_ref,
+                folder_id,
+                user_count,
+                entry_type,
+                tag,
+                guest_room_data,
+                open,
+            },
+            packet.read_index - 6,
         )
     }
 
     fn to_packet(&self) -> Vec<u8> {
         let mut packet = HPacket::from_header_id(0);
 
-        packet.append((self.index, self.popup_caption.clone(), self.popup_desc.clone(),
-                       self.show_details, self.pic_text.clone(), self.pic_ref.clone(),
-                       self.folder_id, self.user_count, self.entry_type));
+        packet.append((
+            self.index,
+            self.popup_caption.clone(),
+            self.popup_desc.clone(),
+            self.show_details,
+            self.pic_text.clone(),
+            self.pic_ref.clone(),
+            self.folder_id,
+            self.user_count,
+            self.entry_type,
+        ));
         if self.entry_type == 1 {
             packet.append(self.tag.clone());
         } else if self.entry_type == 2 {
@@ -484,30 +607,30 @@ impl PacketVariable for OfficialRoomEntryData {
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct OfficialRoomsData {
-    pub entries: Vec<OfficialRoomEntryData>
+    pub entries: Vec<OfficialRoomEntryData>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct PromotedRoomsData {
-    pub entries: Vec<PromotedRoomCategoryData>
+    pub entries: Vec<PromotedRoomCategoryData>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct PromotedRoomCategoryData {
     pub code: String,
     pub leader_figure: String,
-    pub rooms: Vec<GuestRoomData>
+    pub rooms: Vec<GuestRoomData>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct PopularRoomTagsData {
-    pub tags: Vec<PopularTagData>
+    pub tags: Vec<PopularTagData>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct PopularTagData {
     pub tag_name: String,
-    pub user_count: i32
+    pub user_count: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -521,14 +644,14 @@ pub struct RoomEventData {
     pub event_description: String,
     pub creation_time: i32,
     pub expiration_date: i32,
-    pub category_id: i32 // Might be a LegacyId
+    pub category_id: i32, // Might be a LegacyId
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct EventCategory {
     pub category_id: i32, // Might be a LegacyId
     pub category_name: String,
-    pub visible: bool
+    pub visible: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -539,7 +662,7 @@ pub struct FlatCategory {
     pub automatic: bool,
     pub automatic_category_key: String,
     pub global_category_key: String,
-    pub staff_only: bool
+    pub staff_only: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -547,14 +670,14 @@ pub struct RoomDimmerPresetsMessageData {
     pub id: LegacyId,
     pub dimmer_type: i32,
     pub color: String,
-    pub light: i32
+    pub light: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct YoutubeDisplayPlaylist {
     pub playlist_id: String,
     pub title: String,
-    pub description: String
+    pub description: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -563,25 +686,28 @@ pub struct CfhChatlogData {
     pub caller_user_id: LegacyId,
     pub reported_user_id: LegacyId,
     pub chat_record_id: LegacyId,
-    pub chat_record: ChatRecordData
+    pub chat_record: ChatRecordData,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ChatRecordData {
     pub record_type: i8,
     pub context: HashMap<String, ChatRecordDataValue>,
-    pub chat_log: Vec<ChatlineData>
+    pub chat_log: Vec<ChatlineData>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ChatRecordDataValue {
     String(String),
     Int(i32),
-    Bool(bool)
+    Bool(bool),
 }
 
 impl PacketVariable for ChatRecordData {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
         let record_type = packet.read();
@@ -593,13 +719,20 @@ impl PacketVariable for ChatRecordData {
                 0 => ChatRecordDataValue::Bool(packet.read()),
                 1 => ChatRecordDataValue::Int(packet.read()),
                 2 => ChatRecordDataValue::String(packet.read()),
-                _ => panic!("Unknown data type")
+                _ => panic!("Unknown data type"),
             };
             context.insert(key, val);
         }
         let chat_log = packet.read();
 
-        (ChatRecordData { record_type, context, chat_log }, packet.read_index - 6)
+        (
+            ChatRecordData {
+                record_type,
+                context,
+                chat_log,
+            },
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
@@ -612,7 +745,7 @@ impl PacketVariable for ChatRecordData {
             match val {
                 ChatRecordDataValue::Bool(b) => packet.append(b),
                 ChatRecordDataValue::Int(i) => packet.append(i),
-                ChatRecordDataValue::String(s) => packet.append(s.clone())
+                ChatRecordDataValue::String(s) => packet.append(s.clone()),
             };
         }
         packet.append(self.chat_log.clone());
@@ -627,7 +760,7 @@ pub struct ChatlineData {
     pub chatter_id: LegacyId,
     pub chatter_name: String,
     pub msg: String,
-    pub has_highlighting: bool
+    pub has_highlighting: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -647,14 +780,14 @@ pub struct IssueMessageData {
     pub picker_user_name: String,
     pub message: String,
     pub chat_record_id: LegacyId,
-    pub patterns: Vec<PatternMatchData>
+    pub patterns: Vec<PatternMatchData>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct PatternMatchData {
     pub pattern: String,
     pub start_index: i32,
-    pub end_index: i32
+    pub end_index: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -669,7 +802,7 @@ pub struct ModeratorInitData {
     pub ban_permission: bool,
     pub room_alert_permission: bool,
     pub room_kick_permission: bool,
-    pub room_message_templates: Vec<String>
+    pub room_message_templates: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -679,7 +812,7 @@ pub struct RoomModerationData {
     pub owner_in_room: bool,
     pub owner_id: LegacyId,
     pub owner_name: String,
-    pub room: RoomData
+    pub room: RoomData,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -687,20 +820,26 @@ pub struct RoomData {
     pub exists: bool,
     pub name: Option<String>,
     pub desc: Option<String>,
-    pub tags: Option<Vec<String>>
+    pub tags: Option<Vec<String>>,
 }
 
 impl PacketVariable for RoomData {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
         let exists = packet.read();
-        (RoomData {
-            exists,
-            name: if exists { packet.read() } else { None },
-            desc: if exists { packet.read() } else { None },
-            tags: if exists { packet.read() } else { None },
-        }, packet.read_index - 6)
+        (
+            RoomData {
+                exists,
+                name: if exists { packet.read() } else { None },
+                desc: if exists { packet.read() } else { None },
+                tags: if exists { packet.read() } else { None },
+            },
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
@@ -735,14 +874,14 @@ pub struct ModeratorUserInfoData {
     pub primary_email_address: String,
     pub user_classification: String,
     pub last_sanction_time: Option<String>,
-    pub sanction_age_hours: Option<i32>
+    pub sanction_age_hours: Option<i32>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct RoomVisitsData {
     pub user_id: LegacyId,
     pub user_name: String,
-    pub rooms: Vec<RoomVisitData>
+    pub rooms: Vec<RoomVisitData>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -750,14 +889,14 @@ pub struct RoomVisitData {
     pub room_id: LegacyId,
     pub room_name: String,
     pub enter_hour: i32,
-    pub enter_minute: i32
+    pub enter_minute: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct UserChatlogData {
     pub user_id: LegacyId,
     pub user_name: String,
-    pub rooms: Vec<ChatRecordData>
+    pub rooms: Vec<ChatRecordData>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -770,15 +909,24 @@ pub struct PollQuestion {
     pub question_answer_type: i32,
     pub question_answer_count: LegacyLength,
     pub question_choices: Vec<PollChoice>,
-    pub children: Vec<PollQuestion>
+    pub children: Vec<PollQuestion>,
 }
 
 impl PacketVariable for PollQuestion {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
-        let (question_id, sort_order, question_type, question_text, question_category,
-            question_answer_type) = packet.read();
+        let (
+            question_id,
+            sort_order,
+            question_type,
+            question_text,
+            question_category,
+            question_answer_type,
+        ) = packet.read();
         let question_answer_count: LegacyLength = packet.read();
         let mut question_choices = Vec::new();
         let children = Vec::new();
@@ -788,18 +936,33 @@ impl PacketVariable for PollQuestion {
             }
         }
 
-        (PollQuestion {
-            question_id, sort_order, question_type, question_text, question_category,
-            question_answer_type, question_answer_count, question_choices, children
-        }, packet.read_index - 6)
+        (
+            PollQuestion {
+                question_id,
+                sort_order,
+                question_type,
+                question_text,
+                question_category,
+                question_answer_type,
+                question_answer_count,
+                question_choices,
+                children,
+            },
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
         let mut packet = HPacket::from_header_id(0);
 
         packet.append((
-            self.question_id, self.sort_order, self.question_type, self.question_text.clone(),
-            self.question_category, self.question_answer_type, self.question_answer_count
+            self.question_id,
+            self.sort_order,
+            self.question_type,
+            self.question_text.clone(),
+            self.question_category,
+            self.question_answer_type,
+            self.question_answer_count,
         ));
         if self.question_type == 1 || self.question_type == 2 {
             for choice in self.question_choices.iter() {
@@ -815,7 +978,7 @@ impl PacketVariable for PollQuestion {
 pub struct PollChoice {
     pub value: String,
     pub choice_text: String,
-    pub choice_type: i32
+    pub choice_type: i32,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -826,11 +989,14 @@ pub struct QuestionData {
     pub content: String,
     pub selection_min: i32,
     pub selection_values: Vec<String>,
-    pub selections: Vec<String>
+    pub selections: Vec<String>,
 }
 
 impl PacketVariable for QuestionData {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
         let (id, number, question_type, content) = packet.read();
@@ -848,26 +1014,36 @@ impl PacketVariable for QuestionData {
             }
         }
 
-        (Self {
-            id, number, question_type, content,
-            selection_min, selection_values, selections
-        }, packet.read_index - 6)
+        (
+            Self {
+                id,
+                number,
+                question_type,
+                content,
+                selection_min,
+                selection_values,
+                selections,
+            },
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
         let mut packet = HPacket::from_header_id(0);
 
-        packet.append((self.id, self.number, self.question_type, self.content.clone()));
+        packet.append((
+            self.id,
+            self.number,
+            self.question_type,
+            self.content.clone(),
+        ));
         if self.question_type == 1 || self.question_type == 2 {
             let len = max(self.selections.len(), self.selection_values.len());
-            packet.append((
-                self.selection_min,
-                len as i32
-            ));
+            packet.append((self.selection_min, len as i32));
             for i in 0..len {
                 packet.append((
                     self.selection_values.get(i).unwrap().clone(),
-                    self.selections.get(i).unwrap().clone()
+                    self.selections.get(i).unwrap().clone(),
                 ));
             }
         }
@@ -884,13 +1060,13 @@ pub struct CatalogNodeData {
     pub page_name: String,
     pub localization: String,
     pub offer_ids: Vec<LegacyId>,
-    pub children: Vec<CatalogNodeData>
+    pub children: Vec<CatalogNodeData>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct CatalogLocalizationData {
     pub images: Vec<String>,
-    pub texts: Vec<String>
+    pub texts: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -906,7 +1082,7 @@ pub struct CatalogPageMessageOfferData {
     pub club_level: i32,
     pub bundle_purchase_allowed: bool,
     pub _unused: bool,
-    pub preview_image: String
+    pub preview_image: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -917,11 +1093,14 @@ pub struct CatalogPageMessageProductData {
     pub product_count: i32,
     pub unique_limited_item: bool,
     pub unique_limited_item_series_size: i32,
-    pub unique_limited_items_left: i32
+    pub unique_limited_items_left: i32,
 }
 
 impl PacketVariable for CatalogPageMessageProductData {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
         let product_type: String = packet.read();
@@ -932,7 +1111,12 @@ impl PacketVariable for CatalogPageMessageProductData {
         let mut unique_limited_item_series_size = -1;
         let mut unique_limited_items_left = -1;
         if product_type.ne(&String::from("b")) {
-            (furni_class_id, extra_param, product_count, unique_limited_item) = packet.read();
+            (
+                furni_class_id,
+                extra_param,
+                product_count,
+                unique_limited_item,
+            ) = packet.read();
             if unique_limited_item {
                 (unique_limited_item_series_size, unique_limited_items_left) = packet.read();
             }
@@ -940,15 +1124,18 @@ impl PacketVariable for CatalogPageMessageProductData {
             extra_param = packet.read();
         }
 
-        (Self {
-            product_type,
-            furni_class_id,
-            extra_param: extra_param.clone(),
-            product_count,
-            unique_limited_item,
-            unique_limited_item_series_size,
-            unique_limited_items_left
-        }, packet.read_index - 6)
+        (
+            Self {
+                product_type,
+                furni_class_id,
+                extra_param: extra_param.clone(),
+                product_count,
+                unique_limited_item,
+                unique_limited_item_series_size,
+                unique_limited_items_left,
+            },
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
@@ -958,13 +1145,15 @@ impl PacketVariable for CatalogPageMessageProductData {
 
         if self.product_type.ne(&String::from("b")) {
             packet.append((
-                self.furni_class_id, self.extra_param.clone(),
-                self.product_count, self.unique_limited_item
+                self.furni_class_id,
+                self.extra_param.clone(),
+                self.product_count,
+                self.unique_limited_item,
             ));
             if self.unique_limited_item {
                 packet.append((
                     self.unique_limited_item_series_size,
-                    self.unique_limited_items_left
+                    self.unique_limited_items_left,
                 ));
             }
         } else {
@@ -984,20 +1173,28 @@ pub struct FrontPageItem {
     pub catalogue_page_location: String,
     pub product_offer_id: LegacyId,
     pub product_code: String,
-    pub expiration_time: i32
+    pub expiration_time: i32,
 }
 
 impl PacketVariable for FrontPageItem {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
         let mut res = Self::default();
-        (res.position, res.item_name, res.item_promo_image, res.item_type) = packet.read();
+        (
+            res.position,
+            res.item_name,
+            res.item_promo_image,
+            res.item_type,
+        ) = packet.read();
         match res.item_type {
             0 => res.catalogue_page_location = packet.read(),
             1 => res.product_offer_id = packet.read(),
             2 => res.product_code = packet.read(),
-            _ => panic!("Unknown item type")
+            _ => panic!("Unknown item type"),
         }
         res.expiration_time = packet.read();
 
@@ -1008,14 +1205,16 @@ impl PacketVariable for FrontPageItem {
         let mut packet = HPacket::from_header_id(0);
 
         packet.append((
-            self.position, self.item_name.clone(),
-            self.item_promo_image.clone(), self.item_type
+            self.position,
+            self.item_name.clone(),
+            self.item_promo_image.clone(),
+            self.item_type,
         ));
         match self.item_type {
             0 => packet.append(self.catalogue_page_location.clone()),
             1 => packet.append(self.product_offer_id),
             2 => packet.append(self.product_code.clone()),
-            _ => panic!("Unknown item type")
+            _ => panic!("Unknown item type"),
         }
         packet.append(self.expiration_time);
 
@@ -1028,7 +1227,7 @@ pub struct ClubGiftData {
     pub offer_id: LegacyId,
     pub is_vip: bool,
     pub days_required: i32,
-    pub is_selectable: bool
+    pub is_selectable: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1036,7 +1235,7 @@ pub struct ClubOfferExtendData {
     pub original_price: i32,
     pub original_activity_point_price: i32,
     pub original_activity_point_type: i32,
-    pub discount_credit_amount: i32
+    pub discount_credit_amount: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1050,7 +1249,7 @@ pub struct PurchaseOKMessageOfferData {
     pub giftable: bool,
     pub products: Vec<CatalogPageMessageProductData>,
     pub club_level: i32,
-    pub bundle_purchase_allowed: bool
+    pub bundle_purchase_allowed: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1059,7 +1258,7 @@ pub struct SellablePetPaletteData {
     pub breed_id: LegacyId,
     pub palette_id: LegacyId,
     pub sellable: bool,
-    pub rare: bool
+    pub rare: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1068,27 +1267,37 @@ pub struct SnowWarGameTokenOffer {
     pub localization_id: String,
     pub price_in_credits: i32,
     pub price_in_activity_points: i32,
-    pub activity_point_type: i32
+    pub activity_point_type: i32,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct HeightMapTile {
     pub height: f32,
     pub is_stacking_blocked: bool,
-    pub is_room_tile: bool
+    pub is_room_tile: bool,
 }
 
 impl PacketVariable for HeightMapTile {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
         let val: i16 = packet.read();
 
-        (Self {
-            height: if val < 0 { -1.0 } else { (val & 16383) as f32 / 256.0 },
-            is_stacking_blocked: (val & 16384) > 0,
-            is_room_tile: val >= 0
-        }, packet.read_index - 6)
+        (
+            Self {
+                height: if val < 0 {
+                    -1.0
+                } else {
+                    (val & 16383) as f32 / 256.0
+                },
+                is_stacking_blocked: (val & 16384) > 0,
+                is_room_tile: val >= 0,
+            },
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
@@ -1111,7 +1320,7 @@ impl PacketVariable for HeightMapTile {
 pub struct HeightMapTileUpdate {
     pub x: i8,
     pub y: i8,
-    pub tile: HeightMapTile
+    pub tile: HeightMapTile,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1123,26 +1332,45 @@ pub struct WallItem {
     pub seconds_to_expiration: i32,
     pub usage_policy: i32,
     pub owner_id: LegacyId,
-    pub owner_name: Option<String>
+    pub owner_name: Option<String>,
 }
 
 impl PacketVariable for WallItem {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
-        let (id, type_id, location, data_str, seconds_to_expiration, usage_policy, owner_id) = packet.read();
+        let (id, type_id, location, data_str, seconds_to_expiration, usage_policy, owner_id) =
+            packet.read();
 
-        (Self {
-            id, type_id, location, data_str, seconds_to_expiration, usage_policy, owner_id,
-            owner_name: None
-        }, packet.read_index - 6)
+        (
+            Self {
+                id,
+                type_id,
+                location,
+                data_str,
+                seconds_to_expiration,
+                usage_policy,
+                owner_id,
+                owner_name: None,
+            },
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
         (
-            self.id, self.type_id, self.location.clone(), self.data_str.clone(),
-            self.seconds_to_expiration, self.usage_policy, self.owner_id
-        ).to_packet()
+            self.id,
+            self.type_id,
+            self.location.clone(),
+            self.data_str.clone(),
+            self.seconds_to_expiration,
+            self.usage_policy,
+            self.owner_id,
+        )
+            .to_packet()
     }
 }
 
@@ -1161,27 +1389,59 @@ pub struct FloorItem {
     pub usage_policy: i32,
     pub owner_id: LegacyId,
     pub static_class: String,
-    pub owner_name: Option<String>
+    pub owner_name: Option<String>,
 }
 
 impl PacketVariable for FloorItem {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
-        let (id, type_id, x, y, dir, z, size_z, extra, data, expiry_time, usage_policy, owner_id) = packet.read();
+        let (id, type_id, x, y, dir, z, size_z, extra, data, expiry_time, usage_policy, owner_id) =
+            packet.read();
 
-        (Self {
-            id, type_id, x, y, dir, z, size_z, extra, data, expiry_time, usage_policy, owner_id,
-            static_class: if *id < 0 { packet.read() } else { "".to_string()},
-            owner_name: None
-        }, packet.read_index - 6)
+        (
+            Self {
+                id,
+                type_id,
+                x,
+                y,
+                dir,
+                z,
+                size_z,
+                extra,
+                data,
+                expiry_time,
+                usage_policy,
+                owner_id,
+                static_class: if *id < 0 {
+                    packet.read()
+                } else {
+                    "".to_string()
+                },
+                owner_name: None,
+            },
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
         let mut packet = HPacket::from_header_id(0);
         packet.append((
-            self.id, self.type_id, self.x, self.y, self.dir, self.z, self.size_z,
-            self.extra, self.data.clone(), self.expiry_time, self.usage_policy, self.owner_id
+            self.id,
+            self.type_id,
+            self.x,
+            self.y,
+            self.dir,
+            self.z,
+            self.size_z,
+            self.extra,
+            self.data.clone(),
+            self.expiry_time,
+            self.usage_policy,
+            self.owner_id,
         ));
 
         if *self.id < 0 {
@@ -1216,7 +1476,7 @@ pub enum User {
         group_name: String,
         swim_figure: String,
         achievement_score: i32,
-        is_moderator: bool
+        is_moderator: bool,
     },
     Pet {
         id: LegacyId,
@@ -1239,7 +1499,7 @@ pub enum User {
         can_revive: bool,
         has_breeding_permission: bool,
         pet_level: i32,
-        pet_posture: String
+        pet_posture: String,
     },
     OldBot {
         id: LegacyId,
@@ -1250,7 +1510,7 @@ pub enum User {
         x: i32,
         y: i32,
         z: LegacyDouble,
-        dir: i32
+        dir: i32,
     },
     Bot {
         id: LegacyId,
@@ -1265,46 +1525,97 @@ pub enum User {
         sex: String,
         owner_id: LegacyId,
         owner_name: String,
-        bot_skills: Vec<i16>
-    }
+        bot_skills: Vec<i16>,
+    },
 }
 
 impl PacketVariable for User {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
         let (id, name, custom, figure, room_index, x, y, z, dir) = packet.read();
 
-        (match packet.read::<i32>() {
-            1 => User::Player {
-                id, name, custom, figure, room_index, x, y, z, dir,
-                sex: packet.read(),
-                group_id: packet.read(),
-                group_status: packet.read(),
-                group_name: packet.read(),
-                swim_figure: packet.read(),
-                achievement_score: packet.read(),
-                is_moderator: packet.read()
+        (
+            match packet.read::<i32>() {
+                1 => User::Player {
+                    id,
+                    name,
+                    custom,
+                    figure,
+                    room_index,
+                    x,
+                    y,
+                    z,
+                    dir,
+                    sex: packet.read(),
+                    group_id: packet.read(),
+                    group_status: packet.read(),
+                    group_name: packet.read(),
+                    swim_figure: packet.read(),
+                    achievement_score: packet.read(),
+                    is_moderator: packet.read(),
+                },
+                2 => User::Pet {
+                    id,
+                    name,
+                    custom,
+                    figure,
+                    room_index,
+                    x,
+                    y,
+                    z,
+                    dir,
+                    sub_type: packet.read(),
+                    owner_id: packet.read(),
+                    owner_name: packet.read(),
+                    rarity_level: packet.read(),
+                    has_saddle: packet.read(),
+                    is_riding: packet.read(),
+                    can_breed: packet.read(),
+                    can_harvest: packet.read(),
+                    can_revive: packet.read(),
+                    has_breeding_permission: packet.read(),
+                    pet_level: packet.read(),
+                    pet_posture: packet.read(),
+                },
+                3 => User::OldBot {
+                    id,
+                    name,
+                    custom,
+                    figure,
+                    room_index,
+                    x,
+                    y,
+                    z,
+                    dir,
+                },
+                4 => User::Bot {
+                    id,
+                    name,
+                    custom,
+                    figure,
+                    room_index,
+                    x,
+                    y,
+                    z,
+                    dir,
+                    sex: packet.read(),
+                    owner_id: packet.read(),
+                    owner_name: packet.read(),
+                    bot_skills: packet.read(),
+                },
+                _ => panic!("Unknown user type"),
             },
-            2 => User::Pet {
-                id, name, custom, figure, room_index, x, y, z, dir,
-                sub_type: packet.read(),
-                owner_id: packet.read(),
-                owner_name: packet.read(),
-                rarity_level: packet.read(),
-                has_saddle: packet.read(),
-                is_riding: packet.read(),
-                can_breed: packet.read(),
-                can_harvest: packet.read(),
-                can_revive: packet.read(),
-                has_breeding_permission: packet.read(),
-                pet_level: packet.read(),
-                pet_posture: packet.read()
-            },
-            3 => User::OldBot {
-                id, name, custom, figure, room_index, x, y, z, dir
-            },
-            4 => User::Bot {
+            packet.read_index - 6,
+        )
+    }
+
+    fn to_packet(&self) -> Vec<u8> {
+        match self {
+            User::Player {
                 id,
                 name,
                 custom,
@@ -1314,55 +1625,134 @@ impl PacketVariable for User {
                 y,
                 z,
                 dir,
-                sex: packet.read(),
-                owner_id: packet.read(),
-                owner_name: packet.read(),
-                bot_skills: packet.read()
-            },
-            _ => panic!("Unknown user type")
-        }, packet.read_index - 6)
-    }
-
-    fn to_packet(&self) -> Vec<u8> {
-        match self {
-            User::Player { id, name, custom, figure,
-                room_index, x, y, z, dir, sex,
-                group_id, group_status, group_name, swim_figure,
-                achievement_score, is_moderator } => {
-                (
-                    *id, name.clone(), custom.clone(), figure.clone(), *room_index, *x, *y, *z,
-                    *dir, 1, sex.clone(), *group_id, *group_status, group_name.clone(),
-                    swim_figure.clone(), *achievement_score, *is_moderator
-                ).to_packet()
-            },
-            User::Pet { id, name, custom, figure,
-                room_index, x, y, z, dir, sub_type,
-                owner_id, owner_name, rarity_level, has_saddle,
-                is_riding, can_breed, can_harvest, can_revive,
-                has_breeding_permission, pet_level, pet_posture } => {
-                (
-                    *id, name.clone(), custom.clone(), figure.clone(), *room_index, *x, *y, *z,
-                    *dir, 2, *sub_type, *owner_id, owner_name.clone(), *rarity_level, *has_saddle,
-                    *is_riding, *can_breed, *can_harvest, *can_revive, *has_breeding_permission,
-                    *pet_level, pet_posture.clone()
-                ).to_packet()
-            },
-            User::OldBot { id, name, custom, figure,
-                room_index, x, y, z, dir } => {
-                (
-                    *id, name.clone(), custom.clone(), figure.clone(),
-                    *room_index, *x, *y, *z, *dir, 3
-                ).to_packet()
-            },
-            User::Bot { id, name, custom, figure,
-                room_index, x, y, z, dir,
-                sex, owner_id, owner_name, bot_skills } => {
-                (
-                    *id, name.clone(), custom.clone(), figure.clone(),
-                    *room_index, *x, *y, *z, *dir, 4,
-                    sex.clone(), *owner_id, owner_name.clone(), bot_skills.clone()
-                ).to_packet()
-            }
+                sex,
+                group_id,
+                group_status,
+                group_name,
+                swim_figure,
+                achievement_score,
+                is_moderator,
+            } => (
+                *id,
+                name.clone(),
+                custom.clone(),
+                figure.clone(),
+                *room_index,
+                *x,
+                *y,
+                *z,
+                *dir,
+                1,
+                sex.clone(),
+                *group_id,
+                *group_status,
+                group_name.clone(),
+                swim_figure.clone(),
+                *achievement_score,
+                *is_moderator,
+            )
+                .to_packet(),
+            User::Pet {
+                id,
+                name,
+                custom,
+                figure,
+                room_index,
+                x,
+                y,
+                z,
+                dir,
+                sub_type,
+                owner_id,
+                owner_name,
+                rarity_level,
+                has_saddle,
+                is_riding,
+                can_breed,
+                can_harvest,
+                can_revive,
+                has_breeding_permission,
+                pet_level,
+                pet_posture,
+            } => (
+                *id,
+                name.clone(),
+                custom.clone(),
+                figure.clone(),
+                *room_index,
+                *x,
+                *y,
+                *z,
+                *dir,
+                2,
+                *sub_type,
+                *owner_id,
+                owner_name.clone(),
+                *rarity_level,
+                *has_saddle,
+                *is_riding,
+                *can_breed,
+                *can_harvest,
+                *can_revive,
+                *has_breeding_permission,
+                *pet_level,
+                pet_posture.clone(),
+            )
+                .to_packet(),
+            User::OldBot {
+                id,
+                name,
+                custom,
+                figure,
+                room_index,
+                x,
+                y,
+                z,
+                dir,
+            } => (
+                *id,
+                name.clone(),
+                custom.clone(),
+                figure.clone(),
+                *room_index,
+                *x,
+                *y,
+                *z,
+                *dir,
+                3,
+            )
+                .to_packet(),
+            User::Bot {
+                id,
+                name,
+                custom,
+                figure,
+                room_index,
+                x,
+                y,
+                z,
+                dir,
+                sex,
+                owner_id,
+                owner_name,
+                bot_skills,
+            } => (
+                *id,
+                name.clone(),
+                custom.clone(),
+                figure.clone(),
+                *room_index,
+                *x,
+                *y,
+                *z,
+                *dir,
+                4,
+                sex.clone(),
+                *owner_id,
+                owner_name.clone(),
+                bot_skills.clone(),
+            )
+                .to_packet(),
         }
     }
 }
@@ -1375,36 +1765,19 @@ pub struct UserUpdateMessageData {
     pub z: LegacyDouble,
     pub dir_head: i32,
     pub dir: i32,
-    pub actions: Vec<UserUpdateAction>
+    pub actions: Vec<UserUpdateAction>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum UserUpdateAction {
-    UserFlatControl {
-        level: i32
-    },
+    UserFlatControl { level: i32 },
     SkipPositionUpdate,
-    Move {
-        x: i32,
-        y: i32,
-        z: f64
-    },
-    Sit {
-        local_z: f64,
-        can_stand_up: bool
-    },
-    Lay {
-        local_z: f64,
-    },
-    Sign {
-        id: i32
-    },
-    Gesture {
-        gesture: Gesture
-    },
-    Posture {
-        posture: Posture
-    }
+    Move { x: i32, y: i32, z: f64 },
+    Sit { local_z: f64, can_stand_up: bool },
+    Lay { local_z: f64 },
+    Sign { id: i32 },
+    Gesture { gesture: Gesture },
+    Posture { posture: Posture },
 }
 
 impl UserUpdateAction {
@@ -1412,76 +1785,75 @@ impl UserUpdateAction {
         let split: Vec<&str> = action.split(" ").collect();
 
         match split[..] {
-            [ "wf" ] => Some(Self::SkipPositionUpdate),
-            [ key ] => Some(Self::Posture {
-                posture: Posture::identify(key)
+            ["wf"] => Some(Self::SkipPositionUpdate),
+            [key] => Some(Self::Posture {
+                posture: Posture::identify(key),
             }),
-            [ "flatctrl", lvl ] => Some(Self::UserFlatControl {
-                level: lvl.parse::<i32>().unwrap()
+            ["flatctrl", lvl] => Some(Self::UserFlatControl {
+                level: lvl.parse::<i32>().unwrap(),
             }),
-            [ "sit", z ] => Some(Self::Sit {
+            ["sit", z] => Some(Self::Sit {
                 local_z: z.parse::<f64>().unwrap(),
-                can_stand_up: false
+                can_stand_up: false,
             }),
-            [ "sit", z, stand ] => Some(Self::Sit {
+            ["sit", z, stand] => Some(Self::Sit {
                 local_z: z.parse::<f64>().unwrap(),
-                can_stand_up: stand == "1"
+                can_stand_up: stand == "1",
             }),
-            [ "gst", key ] => Some(Self::Gesture {
-                gesture: Gesture::identify(key)
+            ["gst", key] => Some(Self::Gesture {
+                gesture: Gesture::identify(key),
             }),
-            [ "sign", num ] => Some(Self::Sign {
-                id: num.parse::<i32>().unwrap()
+            ["sign", num] => Some(Self::Sign {
+                id: num.parse::<i32>().unwrap(),
             }),
-            [ "lay", z ] => Some(Self::Lay {
-                local_z: z.parse::<f64>().unwrap()
+            ["lay", z] => Some(Self::Lay {
+                local_z: z.parse::<f64>().unwrap(),
             }),
-            [ "mv", coords ] => {
+            ["mv", coords] => {
                 let split_coords: Vec<&str> = coords.split(',').collect();
                 Some(Self::Move {
                     x: split_coords[0].parse::<i32>().unwrap(),
                     y: split_coords[1].parse::<i32>().unwrap(),
-                    z: split_coords[2].parse::<f64>().unwrap()
+                    z: split_coords[2].parse::<f64>().unwrap(),
                 })
-            },
-            [ .. ] => None
+            }
+            [..] => None,
         }
     }
 }
 
-impl ToString for UserUpdateAction {
-    fn to_string(&self) -> String {
-        match self {
-            UserUpdateAction::UserFlatControl { level } =>
-                format!("{level}"),
-            UserUpdateAction::SkipPositionUpdate =>
-                format!("wf"),
-            UserUpdateAction::Move { x, y, z } =>
-                format!("mv {x},{y},{z}"),
-            UserUpdateAction::Sit { local_z, can_stand_up } =>
-                format!("sit {local_z} {}", *can_stand_up as i32),
-            UserUpdateAction::Lay { local_z } =>
-                format!("lay {local_z}"),
-            UserUpdateAction::Sign { id } =>
-                format!("sign {id}"),
-            UserUpdateAction::Gesture { gesture } =>
-                format!("gst {}", gesture.to_string()),
-            UserUpdateAction::Posture { posture } =>
-                format!("{}", posture.to_string())
-        }
+impl std::fmt::Display for UserUpdateAction {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let string = match self {
+            UserUpdateAction::UserFlatControl { level } => format!("{level}"),
+            UserUpdateAction::SkipPositionUpdate => "wf".to_string(),
+            UserUpdateAction::Move { x, y, z } => format!("mv {x},{y},{z}"),
+            UserUpdateAction::Sit {
+                local_z,
+                can_stand_up,
+            } => format!("sit {local_z} {}", *can_stand_up as i32),
+            UserUpdateAction::Lay { local_z } => format!("lay {local_z}"),
+            UserUpdateAction::Sign { id } => format!("sign {id}"),
+            UserUpdateAction::Gesture { gesture } => format!("gst {gesture}"),
+            UserUpdateAction::Posture { posture } => posture.to_string(),
+        };
+        write!(f, "{string}")
     }
 }
 
 impl PacketVariable for Vec<UserUpdateAction> {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let (str, size) = String::from_packet(bytes);
 
         let mut actions = Vec::new();
         for s in str.split('/') {
-            if s != "" {
+            if !s.is_empty() {
                 let action = UserUpdateAction::identify(s);
-                if action.is_some() {
-                    actions.push(action.unwrap())
+                if let Some(action) = action {
+                    actions.push(action)
                 }
             }
         }
@@ -1513,12 +1885,12 @@ pub enum Posture {
     SnowWarDieBack,
     SnowWarPick,
     SnowWarThrow,
-    Other(String)
+    Other(String),
 }
 
-impl ToString for Posture {
-    fn to_string(&self) -> String {
-        match self {
+impl std::fmt::Display for Posture {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let string = match self {
             Self::Lay => "lay",
             Self::Move => "mv",
             Self::Stand => "std",
@@ -1530,8 +1902,9 @@ impl ToString for Posture {
             Self::SnowWarDieBack => "swdieback",
             Self::SnowWarPick => "swpick",
             Self::SnowWarThrow => "swthrow",
-            Self::Other(key) => key
-        }.to_string()
+            Self::Other(key) => key,
+        };
+        write!(f, "{string}")
     }
 }
 
@@ -1549,7 +1922,7 @@ impl Posture {
             "swdieback" => Self::SnowWarDieBack,
             "swpick" => Self::SnowWarPick,
             "swthrow" => Self::SnowWarThrow,
-            _ => Self::Other(key.to_string())
+            _ => Self::Other(key.to_string()),
         }
     }
 }
@@ -1566,12 +1939,12 @@ pub enum Gesture {
     Blink,
     Miserable,
     Puzzled,
-    Other(String)
+    Other(String),
 }
 
-impl ToString for Gesture {
-    fn to_string(&self) -> String {
-        match self {
+impl std::fmt::Display for Gesture {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let string = match self {
             Self::Smile => "sml",
             Self::Aggravated => "agr",
             Self::Surprised => "srp",
@@ -1582,8 +1955,9 @@ impl ToString for Gesture {
             Self::Blink => "eyb",
             Self::Miserable => "mis",
             Self::Puzzled => "puz",
-            Self::Other(key) => key
-        }.to_string()
+            Self::Other(key) => key,
+        };
+        write!(f, "{string}")
     }
 }
 
@@ -1600,7 +1974,7 @@ impl Gesture {
             "eyb" => Self::Blink,
             "mis" => Self::Miserable,
             "puz" => Self::Puzzled,
-            _ => Self::Other(key.to_string())
+            _ => Self::Other(key.to_string()),
         }
     }
 }
@@ -1608,7 +1982,7 @@ impl Gesture {
 #[derive(Clone, Debug, PartialEq)]
 pub enum WiredUserMoveType {
     Move,
-    Slide
+    Slide,
 }
 
 impl Default for WiredUserMoveType {
@@ -1618,7 +1992,10 @@ impl Default for WiredUserMoveType {
 }
 
 impl PacketVariable for WiredUserMoveType {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let (key, size) = i32::from_packet(bytes);
 
         if key == 0 {
@@ -1631,8 +2008,9 @@ impl PacketVariable for WiredUserMoveType {
     fn to_packet(&self) -> Vec<u8> {
         match self {
             WiredUserMoveType::Move => 0i32,
-            WiredUserMoveType::Slide => 1i32
-        }.to_packet()
+            WiredUserMoveType::Slide => 1i32,
+        }
+        .to_packet()
     }
 }
 
@@ -1641,7 +2019,7 @@ pub struct InputSourcesConf {
     allowed_furni_sources: Vec<Vec<LegacyId>>,
     allowed_user_sources: Vec<Vec<LegacyId>>,
     default_furni_sources: Vec<LegacyId>,
-    default_user_sources: Vec<LegacyId>
+    default_user_sources: Vec<LegacyId>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1658,7 +2036,7 @@ pub struct ActionDefinition {
     pub delay_in_pulses: i32,
     pub advanced_mode: bool,
     pub input_sources_conf: InputSourcesConf,
-    pub allow_wall_furni: bool
+    pub allow_wall_furni: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1674,7 +2052,7 @@ pub struct AddonDefinition {
     pub code: i32,
     pub advanced_mode: bool,
     pub input_sources_conf: InputSourcesConf,
-    pub allow_wall_furni: bool
+    pub allow_wall_furni: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1693,7 +2071,7 @@ pub struct ConditionDefinition {
     pub advanced_mode: bool,
     pub input_sources_conf: InputSourcesConf,
     pub allow_wall_furni: bool,
-    pub quantifier_type: i8
+    pub quantifier_type: i8,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1711,7 +2089,7 @@ pub struct SelectorDefinition {
     pub is_invert: bool,
     pub advanced_mode: bool,
     pub input_sources_conf: InputSourcesConf,
-    pub allow_wall_furni: bool
+    pub allow_wall_furni: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1727,7 +2105,7 @@ pub struct TriggerDefinition {
     pub code: i32,
     pub advanced_mode: bool,
     pub input_sources_conf: InputSourcesConf,
-    pub allow_wall_furni: bool
+    pub allow_wall_furni: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1736,7 +2114,7 @@ pub struct HallOfFameEntryData {
     pub user_name: String,
     pub figure: String,
     pub rank: i32,
-    pub current_score: i32
+    pub current_score: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1750,7 +2128,7 @@ pub struct CommunityGoalData {
     pub percent_completion_towards_next_level: i32,
     pub goal_code: String,
     pub time_remaining_in_seconds: i32,
-    pub reward_user_limits: Vec<i32>
+    pub reward_user_limits: Vec<i32>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1770,18 +2148,18 @@ pub struct QuestMessageData {
     pub sort_order: i32,
     pub catalog_page_name: String,
     pub chain_code: String,
-    pub easy: bool
+    pub easy: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct TalentTrackRewardPerk {
-    pub perk_id: String
+    pub perk_id: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct TalentTrackRewardProduct {
     pub product_code: String,
-    pub vip_days: i32
+    pub vip_days: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1790,7 +2168,7 @@ pub struct TalentTrackLevelData {
     pub state: i32,
     pub tasks: Vec<TalentTrackTask>,
     pub reward_perks: Vec<TalentTrackRewardPerk>,
-    pub reward_products: Vec<TalentTrackRewardProduct>
+    pub reward_products: Vec<TalentTrackRewardProduct>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1800,14 +2178,14 @@ pub struct TalentTrackTask {
     pub badge_code: String,
     pub state: i32,
     pub current_score: i32,
-    pub total_score: i32
+    pub total_score: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct CallForHelpPendingCall {
     pub call_id: String,
     pub time_stamp: String,
-    pub message: String
+    pub message: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1818,33 +2196,56 @@ pub struct PendingGuideTicket {
     pub other_party_name: String,
     pub other_party_figure: String,
     pub description: String,
-    pub room_name: String
+    pub room_name: String,
 }
 
 impl PacketVariable for PendingGuideTicket {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
         let (ticket_type, seconds_ago, is_guide) = packet.read();
 
-        (Self {
-            ticket_type, seconds_ago, is_guide,
-            other_party_name: if ticket_type < 3 || (ticket_type == 3 && !is_guide) { packet.read() } else { "".to_string() },
-            other_party_figure: if ticket_type < 3 || (ticket_type == 3 && !is_guide) { packet.read() } else { "".to_string() },
-            description: if ticket_type == 1 { packet.read() } else { "".to_string() },
-            room_name: if ticket_type == 3 && !is_guide { packet.read() } else { "".to_string() },
-        }, packet.read_index - 6)
+        (
+            Self {
+                ticket_type,
+                seconds_ago,
+                is_guide,
+                other_party_name: if ticket_type < 3 || (ticket_type == 3 && !is_guide) {
+                    packet.read()
+                } else {
+                    "".to_string()
+                },
+                other_party_figure: if ticket_type < 3 || (ticket_type == 3 && !is_guide) {
+                    packet.read()
+                } else {
+                    "".to_string()
+                },
+                description: if ticket_type == 1 {
+                    packet.read()
+                } else {
+                    "".to_string()
+                },
+                room_name: if ticket_type == 3 && !is_guide {
+                    packet.read()
+                } else {
+                    "".to_string()
+                },
+            },
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
         let mut packet = HPacket::from_header_id(0);
 
-        packet.append((
-            self.ticket_type, self.seconds_ago, self.is_guide
-        ));
+        packet.append((self.ticket_type, self.seconds_ago, self.is_guide));
         if self.ticket_type < 3 || (self.ticket_type == 3 && !self.is_guide) {
             packet.append((
-                self.other_party_name.clone(), self.other_party_figure.clone()
+                self.other_party_name.clone(),
+                self.other_party_figure.clone(),
             ));
         }
         if self.ticket_type == 1 {
@@ -1865,7 +2266,7 @@ pub struct LeaderBoardEntry {
     pub rank: i32,
     pub name: String,
     pub figure: String,
-    pub gender: String
+    pub gender: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1878,7 +2279,7 @@ pub struct GameLobbyData {
     pub maximum_players: i32,
     pub owning_player_name: String,
     pub level_entry_id: LegacyId,
-    pub players: Vec<GameLobbyPlayerData>
+    pub players: Vec<GameLobbyPlayerData>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1890,23 +2291,23 @@ pub struct GameLobbyPlayerData {
     pub team_id: i32,
     pub skill_level: i32,
     pub total_score: i32,
-    pub score_to_next_level: i32
+    pub score_to_next_level: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct AcceptFriendFailureData {
     pub sender_id: LegacyId,
-    pub error_code: i32
+    pub error_code: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct FindFriendsProcessResult {
-    pub success: bool
+    pub success: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct FollowFriendFailed {
-    pub error_code: i32
+    pub error_code: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1924,20 +2325,20 @@ pub struct FriendData {
     pub persisted_message_user: bool,
     pub vip_member: bool,
     pub pocket_habbo_user: bool,
-    pub relationship_status: i16
+    pub relationship_status: i16,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct FriendCategoryData {
     pub id: i32,
-    pub name: String
+    pub name: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct FriendRequestData {
     pub requester_user_id: LegacyId,
     pub requester_name: String,
-    pub figure_string: String
+    pub figure_string: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1950,7 +2351,7 @@ pub struct HabboSearchResultData {
     pub last_online_date: String,
     pub avatar_gender: i32,
     pub avatar_figure: String,
-    pub real_name: String
+    pub real_name: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1959,20 +2360,20 @@ pub struct BreedingPetInfo {
     pub name: String,
     pub level: i32,
     pub figure: String,
-    pub owner: String
+    pub owner: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct RarityCategoryData {
     pub chance: i32,
-    pub breeds: Vec<i32>
+    pub breeds: Vec<i32>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct OutfitData {
     pub slot_id: i32,
     pub figure_string: String,
-    pub gender: String
+    pub gender: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1981,7 +2382,7 @@ pub struct BotData {
     pub name: String,
     pub motto: String,
     pub gender: String,
-    pub figure: String
+    pub figure: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -1999,13 +2400,13 @@ pub struct AchievementData {
     pub sub_category: String,
     pub level_count: i32,
     pub display_method: i32,
-    pub state: i32
+    pub state: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct HotLookInfo {
     pub gender: String,
-    pub figure_string: String
+    pub figure_string: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2013,7 +2414,7 @@ pub struct PlayListEntry {
     pub id: LegacyId,
     pub length: i32,
     pub song_name: String,
-    pub creator: String
+    pub creator: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2023,7 +2424,7 @@ pub struct SongInfoEntry {
     pub song_name: String,
     pub data: String,
     pub length: i32,
-    pub creator: String
+    pub creator: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2031,7 +2432,7 @@ pub struct IncomeReward {
     pub reward_category: i8,
     pub reward_type: i8,
     pub amount: i32,
-    pub product_code: String
+    pub product_code: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2039,13 +2440,13 @@ pub struct LiftedRoomData {
     pub flat_id: LegacyId,
     pub area_id: LegacyId,
     pub image: String,
-    pub caption: String
+    pub caption: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct TopLevelContext {
     pub search_code: String,
-    pub quick_links: Vec<SavedSearch>
+    pub quick_links: Vec<SavedSearch>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2053,14 +2454,14 @@ pub struct SavedSearch {
     pub id: LegacyId,
     pub search_code: String,
     pub filter: String,
-    pub localization: String
+    pub localization: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct SearchResultSet {
     pub search_code_original: String,
     pub filtering_data: String,
-    pub blocks: Vec<SearchResultList>
+    pub blocks: Vec<SearchResultList>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2070,7 +2471,7 @@ pub struct SearchResultList {
     pub action_allowed: i32,
     pub force_closed: bool,
     pub view_mode: i32,
-    pub guest_rooms: Vec<GuestRoomData>
+    pub guest_rooms: Vec<GuestRoomData>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2079,7 +2480,7 @@ pub struct Game2PlayerData {
     pub user_name: String,
     pub figure_string: String,
     pub gender: String,
-    pub team_id: i32
+    pub team_id: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2087,7 +2488,7 @@ pub struct GameLevelData {
     pub width: i32,
     pub height: i32,
     pub height_map: String,
-    pub fuse_objects: Vec<FuseObjectData>
+    pub fuse_objects: Vec<FuseObjectData>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2102,21 +2503,21 @@ pub struct FuseObjectData {
     pub direction: i32,
     pub altitude: i32,
     pub can_stand_on: i32,
-    pub stuff_data: StuffData
+    pub stuff_data: StuffData,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct Game2GameResult {
     pub is_death_match: bool,
     pub result_type: i32,
-    pub winner_id: LegacyId
+    pub winner_id: LegacyId,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct Game2TeamScoreData {
     pub team_reference: i32,
     pub score: i32,
-    pub players: Vec<Game2TeamPlayerData>
+    pub players: Vec<Game2TeamPlayerData>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2126,7 +2527,7 @@ pub struct Game2TeamPlayerData {
     pub figure: String,
     pub gender: String,
     pub score: i32,
-    pub player_stats: Game2PlayerStatsData
+    pub player_stats: Game2PlayerStatsData,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2140,18 +2541,18 @@ pub struct Game2PlayerStatsData {
     pub snowballs_created: i32,
     pub snowballs_from_machine: i32,
     pub friendly_hits: i32,
-    pub friendly_kills: i32
+    pub friendly_kills: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct Game2SnowWarGameStats {
     pub player_with_most_kills: i32,
-    pub player_with_most_hits: i32
+    pub player_with_most_hits: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct GameObjectsData {
-    pub game_objects: Vec<SnowWarGameObjectData>
+    pub game_objects: Vec<SnowWarGameObjectData>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -2166,7 +2567,7 @@ pub enum SnowWarGameObjectData {
         time_to_live: i32,
         throwing_human: i32,
         parabola_offset: i32,
-        planar_velocity: i32
+        planar_velocity: i32,
     },
     TreeGameObjectData {
         id: i32,
@@ -2176,7 +2577,7 @@ pub enum SnowWarGameObjectData {
         height: i32,
         fuse_object_id: i32,
         max_hits: i32,
-        hits: i32
+        hits: i32,
     },
     SnowballPileGameObjectData {
         id: i32,
@@ -2184,7 +2585,7 @@ pub enum SnowWarGameObjectData {
         location_y_3d: i32,
         max_snow_balls: i32,
         snowball_count: i32,
-        fuse_object_id: i32
+        fuse_object_id: i32,
     },
     SnowballMachineGameObjectData {
         id: i32,
@@ -2193,7 +2594,7 @@ pub enum SnowWarGameObjectData {
         direction: i32,
         max_snow_balls: i32,
         snowball_count: i32,
-        fuse_object_id: i32
+        fuse_object_id: i32,
     },
     HumanGameObjectData {
         id: i32,
@@ -2217,129 +2618,216 @@ pub enum SnowWarGameObjectData {
         name: String,
         mission: String,
         figure: String,
-        sex: String
-    }
+        sex: String,
+    },
 }
 
 impl PacketVariable for SnowWarGameObjectData {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
-        (match packet.read::<i32>() {
-            1 => Self::SnowballGameObjectData {
-                id: packet.read(),
-                location_x_3d: packet.read(),
-                location_y_3d: packet.read(),
-                location_z_3d: packet.read(),
-                movement_direction_360: packet.read(),
-                trajectory: packet.read(),
-                time_to_live: packet.read(),
-                throwing_human: packet.read(),
-                parabola_offset: packet.read(),
-                planar_velocity: packet.read()
+        (
+            match packet.read::<i32>() {
+                1 => Self::SnowballGameObjectData {
+                    id: packet.read(),
+                    location_x_3d: packet.read(),
+                    location_y_3d: packet.read(),
+                    location_z_3d: packet.read(),
+                    movement_direction_360: packet.read(),
+                    trajectory: packet.read(),
+                    time_to_live: packet.read(),
+                    throwing_human: packet.read(),
+                    parabola_offset: packet.read(),
+                    planar_velocity: packet.read(),
+                },
+                2 => Self::TreeGameObjectData {
+                    id: packet.read(),
+                    location_x_3d: packet.read(),
+                    location_y_3d: packet.read(),
+                    direction: packet.read(),
+                    height: packet.read(),
+                    fuse_object_id: packet.read(),
+                    max_hits: packet.read(),
+                    hits: packet.read(),
+                },
+                3 => Self::SnowballPileGameObjectData {
+                    id: packet.read(),
+                    location_x_3d: packet.read(),
+                    location_y_3d: packet.read(),
+                    max_snow_balls: packet.read(),
+                    snowball_count: packet.read(),
+                    fuse_object_id: packet.read(),
+                },
+                4 => Self::SnowballMachineGameObjectData {
+                    id: packet.read(),
+                    location_x_3d: packet.read(),
+                    location_y_3d: packet.read(),
+                    direction: packet.read(),
+                    max_snow_balls: packet.read(),
+                    snowball_count: packet.read(),
+                    fuse_object_id: packet.read(),
+                },
+                5 => Self::HumanGameObjectData {
+                    id: packet.read(),
+                    current_location_x: packet.read(),
+                    current_location_y: packet.read(),
+                    current_tile_x: packet.read(),
+                    current_tile_y: packet.read(),
+                    body_direction: packet.read(),
+                    hit_points: packet.read(),
+                    snow_ball_count: packet.read(),
+                    is_bot: packet.read(),
+                    activity_timer: packet.read(),
+                    activity_state: packet.read(),
+                    next_tile_x: packet.read(),
+                    next_tile_y: packet.read(),
+                    move_target_x: packet.read(),
+                    move_target_y: packet.read(),
+                    score: packet.read(),
+                    team: packet.read(),
+                    user_id: packet.read(),
+                    name: packet.read(),
+                    mission: packet.read(),
+                    figure: packet.read(),
+                    sex: packet.read(),
+                },
+                _ => panic!("SnowWarGameObjectData: Unknown type"),
             },
-            2 => Self::TreeGameObjectData {
-                id: packet.read(),
-                location_x_3d: packet.read(),
-                location_y_3d: packet.read(),
-                direction: packet.read(),
-                height: packet.read(),
-                fuse_object_id: packet.read(),
-                max_hits: packet.read(),
-                hits: packet.read()
-            },
-            3 => Self::SnowballPileGameObjectData {
-                id: packet.read(),
-                location_x_3d: packet.read(),
-                location_y_3d: packet.read(),
-                max_snow_balls: packet.read(),
-                snowball_count: packet.read(),
-                fuse_object_id: packet.read()
-            },
-            4 => Self::SnowballMachineGameObjectData {
-                id: packet.read(),
-                location_x_3d: packet.read(),
-                location_y_3d: packet.read(),
-                direction: packet.read(),
-                max_snow_balls: packet.read(),
-                snowball_count: packet.read(),
-                fuse_object_id: packet.read()
-            },
-            5 => Self::HumanGameObjectData {
-                id: packet.read(),
-                current_location_x: packet.read(),
-                current_location_y: packet.read(),
-                current_tile_x: packet.read(),
-                current_tile_y: packet.read(),
-                body_direction: packet.read(),
-                hit_points: packet.read(),
-                snow_ball_count: packet.read(),
-                is_bot: packet.read(),
-                activity_timer: packet.read(),
-                activity_state: packet.read(),
-                next_tile_x: packet.read(),
-                next_tile_y: packet.read(),
-                move_target_x: packet.read(),
-                move_target_y: packet.read(),
-                score: packet.read(),
-                team: packet.read(),
-                user_id: packet.read(),
-                name: packet.read(),
-                mission: packet.read(),
-                figure: packet.read(),
-                sex: packet.read()
-            },
-            _ => panic!("SnowWarGameObjectData: Unknown type")
-        }, packet.read_index - 6)
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
         match self {
             SnowWarGameObjectData::SnowballGameObjectData {
-                id, location_x_3d, location_y_3d, location_z_3d,
-                movement_direction_360, trajectory, time_to_live,
-                throwing_human, parabola_offset, planar_velocity
+                id,
+                location_x_3d,
+                location_y_3d,
+                location_z_3d,
+                movement_direction_360,
+                trajectory,
+                time_to_live,
+                throwing_human,
+                parabola_offset,
+                planar_velocity,
             } => (
-                *id, *location_x_3d, *location_y_3d, *location_z_3d,
-                *movement_direction_360, *trajectory, *time_to_live,
-                *throwing_human, *parabola_offset, *planar_velocity
-            ).to_packet(),
+                *id,
+                *location_x_3d,
+                *location_y_3d,
+                *location_z_3d,
+                *movement_direction_360,
+                *trajectory,
+                *time_to_live,
+                *throwing_human,
+                *parabola_offset,
+                *planar_velocity,
+            )
+                .to_packet(),
             SnowWarGameObjectData::TreeGameObjectData {
-                id, location_x_3d, location_y_3d, direction,
-                height, fuse_object_id, max_hits, hits
+                id,
+                location_x_3d,
+                location_y_3d,
+                direction,
+                height,
+                fuse_object_id,
+                max_hits,
+                hits,
             } => (
-                *id, *location_x_3d, *location_y_3d, *direction,
-                *height, *fuse_object_id, *max_hits, *hits
-            ).to_packet(),
+                *id,
+                *location_x_3d,
+                *location_y_3d,
+                *direction,
+                *height,
+                *fuse_object_id,
+                *max_hits,
+                *hits,
+            )
+                .to_packet(),
             SnowWarGameObjectData::SnowballPileGameObjectData {
-                id, location_x_3d, location_y_3d,
-                max_snow_balls, snowball_count, fuse_object_id
+                id,
+                location_x_3d,
+                location_y_3d,
+                max_snow_balls,
+                snowball_count,
+                fuse_object_id,
             } => (
-                *id, *location_x_3d, *location_y_3d,
-                *max_snow_balls, *snowball_count, *fuse_object_id
-            ).to_packet(),
+                *id,
+                *location_x_3d,
+                *location_y_3d,
+                *max_snow_balls,
+                *snowball_count,
+                *fuse_object_id,
+            )
+                .to_packet(),
             SnowWarGameObjectData::SnowballMachineGameObjectData {
-                id, location_x_3d, location_y_3d,  direction,
-                max_snow_balls, snowball_count, fuse_object_id
+                id,
+                location_x_3d,
+                location_y_3d,
+                direction,
+                max_snow_balls,
+                snowball_count,
+                fuse_object_id,
             } => (
-                *id, *location_x_3d, *location_y_3d, *direction,
-                *max_snow_balls, *snowball_count, *fuse_object_id
-            ).to_packet(),
+                *id,
+                *location_x_3d,
+                *location_y_3d,
+                *direction,
+                *max_snow_balls,
+                *snowball_count,
+                *fuse_object_id,
+            )
+                .to_packet(),
             SnowWarGameObjectData::HumanGameObjectData {
-                id, current_location_x, current_location_y,
-                current_tile_x, current_tile_y, body_direction,
-                hit_points, snow_ball_count, is_bot, activity_timer,
-                activity_state, next_tile_x, next_tile_y,
-                move_target_x, move_target_y, score, team,
-                user_id, name, mission, figure, sex
+                id,
+                current_location_x,
+                current_location_y,
+                current_tile_x,
+                current_tile_y,
+                body_direction,
+                hit_points,
+                snow_ball_count,
+                is_bot,
+                activity_timer,
+                activity_state,
+                next_tile_x,
+                next_tile_y,
+                move_target_x,
+                move_target_y,
+                score,
+                team,
+                user_id,
+                name,
+                mission,
+                figure,
+                sex,
             } => (
-                *id, *current_location_x, *current_location_y,
-                *current_tile_x, *current_tile_y, *body_direction,
-                *hit_points, *snow_ball_count, *is_bot, *activity_timer,
-                *activity_state, *next_tile_x, *next_tile_y,
-                *move_target_x, *move_target_y, *score, *team,
-                *user_id, name.clone(), mission.clone(), figure.clone(), sex.clone()
-            ).to_packet()
+                *id,
+                *current_location_x,
+                *current_location_y,
+                *current_tile_x,
+                *current_tile_y,
+                *body_direction,
+                *hit_points,
+                *snow_ball_count,
+                *is_bot,
+                *activity_timer,
+                *activity_state,
+                *next_tile_x,
+                *next_tile_y,
+                *move_target_x,
+                *move_target_y,
+                *score,
+                *team,
+                *user_id,
+                name.clone(),
+                mission.clone(),
+                figure.clone(),
+                sex.clone(),
+            )
+                .to_packet(),
         }
     }
 }
@@ -2360,43 +2848,98 @@ pub struct FurniData {
     pub has_rent_period_started: bool,
     pub flat_id: LegacyId,
     pub slot_id: String,
-    pub extra: i32
+    pub extra: i32,
 }
 
 impl PacketVariable for FurniData {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
         let item_id = packet.read();
         let item_type: String = packet.read();
         let (
-            room_item_id, item_type_id, category, stuff_data, is_recyclable, is_tradeable,
-            is_groupable, is_sellable, seconds_to_expiration, has_rent_period_started, flat_id
+            room_item_id,
+            item_type_id,
+            category,
+            stuff_data,
+            is_recyclable,
+            is_tradeable,
+            is_groupable,
+            is_sellable,
+            seconds_to_expiration,
+            has_rent_period_started,
+            flat_id,
         ) = packet.read();
 
-        (Self {
-            slot_id: if item_type.clone() == "S" { packet.read() } else { Default::default() },
-            extra: if item_type.clone() == "S" { packet.read() } else { Default::default() },
-            item_id, item_type, room_item_id, item_type_id, category, stuff_data, is_recyclable,
-            is_tradeable, is_groupable, is_sellable, seconds_to_expiration, has_rent_period_started,
-            flat_id
-        }, packet.read_index - 6)
+        (
+            Self {
+                slot_id: if item_type.clone() == "S" {
+                    packet.read()
+                } else {
+                    Default::default()
+                },
+                extra: if item_type.clone() == "S" {
+                    packet.read()
+                } else {
+                    Default::default()
+                },
+                item_id,
+                item_type,
+                room_item_id,
+                item_type_id,
+                category,
+                stuff_data,
+                is_recyclable,
+                is_tradeable,
+                is_groupable,
+                is_sellable,
+                seconds_to_expiration,
+                has_rent_period_started,
+                flat_id,
+            },
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
         if self.item_type == "S" {
             (
-                self.item_id, self.item_type.clone(), self.room_item_id, self.item_type_id,
-                self.category, self.stuff_data.clone(), self.is_recyclable, self.is_tradeable,
-                self.is_groupable, self.is_sellable, self.seconds_to_expiration,
-                self.has_rent_period_started, self.flat_id, self.slot_id.clone(), self.extra
-            ).to_packet()
+                self.item_id,
+                self.item_type.clone(),
+                self.room_item_id,
+                self.item_type_id,
+                self.category,
+                self.stuff_data.clone(),
+                self.is_recyclable,
+                self.is_tradeable,
+                self.is_groupable,
+                self.is_sellable,
+                self.seconds_to_expiration,
+                self.has_rent_period_started,
+                self.flat_id,
+                self.slot_id.clone(),
+                self.extra,
+            )
+                .to_packet()
         } else {
             (
-                self.item_id, self.item_type.clone(), self.room_item_id, self.item_type_id,
-                self.category, self.stuff_data.clone(), self.is_recyclable, self.is_tradeable,
-                self.is_groupable, self.is_sellable, self.seconds_to_expiration,
-                self.has_rent_period_started, self.flat_id
-            ).to_packet()
+                self.item_id,
+                self.item_type.clone(),
+                self.room_item_id,
+                self.item_type_id,
+                self.category,
+                self.stuff_data.clone(),
+                self.is_recyclable,
+                self.is_tradeable,
+                self.is_groupable,
+                self.is_sellable,
+                self.seconds_to_expiration,
+                self.has_rent_period_started,
+                self.flat_id,
+            )
+                .to_packet()
         }
     }
 }
@@ -2408,14 +2951,14 @@ pub struct AvatarEffectData {
     pub duration: i32,
     pub inactive_effects_in_inventory: i32,
     pub seconds_left_if_active: i32,
-    pub is_permanent: bool
+    pub is_permanent: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct NftWardrobeItem {
     pub token_id: String,
     pub figure_string: String,
-    pub gender: String
+    pub gender: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2431,7 +2974,7 @@ pub struct AchievementLevelUpData {
     pub achievement_id: i32,
     pub removed_badge_code: String,
     pub category: String,
-    pub show_dialog_to_user: bool
+    pub show_dialog_to_user: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2446,38 +2989,82 @@ pub struct ItemDataStructure {
     pub creation_day: i32,
     pub creation_month: i32,
     pub creation_year: i32,
-    pub extra: i32
+    pub extra: i32,
 }
 
 impl PacketVariable for ItemDataStructure {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
         let item_id = packet.read();
         let item_type: String = packet.read();
-        let (room_item_id, item_type_id, category, is_groupable, stuff_data,
-            creation_day, creation_month, creation_year) = packet.read();
-        let extra = if item_type.clone().to_uppercase() == "S" { packet.read() } else { -1 };
+        let (
+            room_item_id,
+            item_type_id,
+            category,
+            is_groupable,
+            stuff_data,
+            creation_day,
+            creation_month,
+            creation_year,
+        ) = packet.read();
+        let extra = if item_type.clone().to_uppercase() == "S" {
+            packet.read()
+        } else {
+            -1
+        };
 
-        (Self {
-            item_id, item_type, room_item_id, item_type_id, category, is_groupable,
-            stuff_data, creation_day, creation_month, creation_year, extra
-        }, packet.read_index - 6)
+        (
+            Self {
+                item_id,
+                item_type,
+                room_item_id,
+                item_type_id,
+                category,
+                is_groupable,
+                stuff_data,
+                creation_day,
+                creation_month,
+                creation_year,
+                extra,
+            },
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
         if self.item_type.clone().to_uppercase() == "S" {
             (
-                self.item_id, self.item_type.clone(), self.room_item_id, self.item_type_id,
-                self.category, self.is_groupable, self.stuff_data.clone(), self.creation_day,
-                self.creation_month, self.creation_year, self.extra
-            ).to_packet()
+                self.item_id,
+                self.item_type.clone(),
+                self.room_item_id,
+                self.item_type_id,
+                self.category,
+                self.is_groupable,
+                self.stuff_data.clone(),
+                self.creation_day,
+                self.creation_month,
+                self.creation_year,
+                self.extra,
+            )
+                .to_packet()
         } else {
             (
-                self.item_id, self.item_type.clone(), self.room_item_id, self.item_type_id,
-                self.category, self.is_groupable, self.stuff_data.clone(), self.creation_day,
-                self.creation_month, self.creation_year
-            ).to_packet()
+                self.item_id,
+                self.item_type.clone(),
+                self.room_item_id,
+                self.item_type_id,
+                self.category,
+                self.is_groupable,
+                self.stuff_data.clone(),
+                self.creation_day,
+                self.creation_month,
+                self.creation_year,
+            )
+                .to_packet()
         }
     }
 }
@@ -2486,13 +3073,13 @@ impl PacketVariable for ItemDataStructure {
 pub struct Perk {
     pub code: String,
     pub error_message: String,
-    pub is_allowed: bool
+    pub is_allowed: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct BotSkillData {
     pub id: LegacyId,
-    pub data: String
+    pub data: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2503,7 +3090,7 @@ pub struct PromoArticleData {
     pub button_text: String,
     pub link_type: i32,
     pub link_content: String,
-    pub image_url: String
+    pub image_url: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2513,32 +3100,32 @@ pub struct CfhSanctionTypeData {
     pub _unused: i32,
     pub avatar_only: bool,
     pub trade_lock_info: Option<String>,
-    pub machine_ban_info: Option<String>
+    pub machine_ban_info: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct CallForHelpCategoryData {
     pub name: String,
-    pub topics: Vec<CallForHelpTopicData>
+    pub topics: Vec<CallForHelpTopicData>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct CallForHelpTopicData {
     pub name: String,
     pub id: LegacyId,
-    pub consequence: String
+    pub consequence: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct BannedUserData {
     pub user_id: LegacyId,
-    pub user_name: String
+    pub user_name: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct FlatControllerData {
     pub user_id: LegacyId,
-    pub user_name: String
+    pub user_name: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2547,7 +3134,7 @@ pub struct RoomChatSettings {
     pub bubble_width: i32,
     pub scroll_speed: i32,
     pub full_hear_range: i32,
-    pub flood_sensitivity: i32
+    pub flood_sensitivity: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
@@ -2558,145 +3145,166 @@ pub struct FullGameStatusData {
     pub game_objects: GameObjectsData,
     pub _unused2: i32,
     pub number_of_teams: i32,
-    pub game_status: GameStatusData
+    pub game_status: GameStatusData,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct GameStatusData {
     pub turn: i32,
     pub checksum: i32,
-    pub events: Vec<Vec<SnowWarGameEventData>>
+    pub events: Vec<Vec<SnowWarGameEventData>>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum SnowWarGameEventData {
     HumanLeftGameEventData {
-        human_game_object_id: i32
+        human_game_object_id: i32,
     },
     NewMoveTargetEventData {
         human_game_object_id: i32,
         x: i32,
-        y: i32
+        y: i32,
     },
     HumanThrowsSnowballAtHumanEventData {
         human_game_object_id: i32,
         target_human_game_object_id: i32,
-        trajectory: i32
+        trajectory: i32,
     },
     HumanThrowsSnowballAtPositionEventData {
         human_game_object_id: i32,
         target_x: i32,
         target_y: i32,
-        trajectory: i32
+        trajectory: i32,
     },
     HumanStartsToMakeASnowballEventData {
-        human_game_object_id: i32
+        human_game_object_id: i32,
     },
     CreateSnowballEventData {
         snow_ball_game_object_id: i32,
         human_game_object_id: i32,
         target_x: i32,
         target_y: i32,
-        trajectory: i32
+        trajectory: i32,
     },
     MachineCreatesSnowballEventData {
-        snow_ball_machine_reference: i32
+        snow_ball_machine_reference: i32,
     },
     HumanGetsSnowballsFromMachineEventData {
         human_game_object_id: i32,
-        snow_ball_machine_reference: i32
-    }
+        snow_ball_machine_reference: i32,
+    },
 }
 
 impl PacketVariable for SnowWarGameEventData {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
-        (match packet.read::<i32>() {
-            1 => SnowWarGameEventData::HumanLeftGameEventData {
-                human_game_object_id: packet.read()
+        (
+            match packet.read::<i32>() {
+                1 => SnowWarGameEventData::HumanLeftGameEventData {
+                    human_game_object_id: packet.read(),
+                },
+                2 => SnowWarGameEventData::NewMoveTargetEventData {
+                    human_game_object_id: packet.read(),
+                    x: packet.read(),
+                    y: packet.read(),
+                },
+                3 => SnowWarGameEventData::HumanThrowsSnowballAtHumanEventData {
+                    human_game_object_id: packet.read(),
+                    target_human_game_object_id: packet.read(),
+                    trajectory: packet.read(),
+                },
+                4 => SnowWarGameEventData::HumanThrowsSnowballAtPositionEventData {
+                    human_game_object_id: packet.read(),
+                    target_x: packet.read(),
+                    target_y: packet.read(),
+                    trajectory: packet.read(),
+                },
+                7 => SnowWarGameEventData::HumanStartsToMakeASnowballEventData {
+                    human_game_object_id: packet.read(),
+                },
+                8 => SnowWarGameEventData::CreateSnowballEventData {
+                    snow_ball_game_object_id: packet.read(),
+                    human_game_object_id: packet.read(),
+                    target_x: packet.read(),
+                    target_y: packet.read(),
+                    trajectory: packet.read(),
+                },
+                11 => SnowWarGameEventData::MachineCreatesSnowballEventData {
+                    snow_ball_machine_reference: packet.read(),
+                },
+                12 => SnowWarGameEventData::HumanGetsSnowballsFromMachineEventData {
+                    human_game_object_id: packet.read(),
+                    snow_ball_machine_reference: packet.read(),
+                },
+                _ => panic!("SnowWarGameEventData: Unknown type"),
             },
-            2 => SnowWarGameEventData::NewMoveTargetEventData {
-                human_game_object_id: packet.read(),
-                x: packet.read(),
-                y: packet.read()
-            },
-            3 => SnowWarGameEventData::HumanThrowsSnowballAtHumanEventData {
-                human_game_object_id: packet.read(),
-                target_human_game_object_id: packet.read(),
-                trajectory: packet.read()
-            },
-            4 => SnowWarGameEventData::HumanThrowsSnowballAtPositionEventData {
-                human_game_object_id: packet.read(),
-                target_x: packet.read(),
-                target_y: packet.read(),
-                trajectory: packet.read()
-            },
-            7 => SnowWarGameEventData::HumanStartsToMakeASnowballEventData {
-                human_game_object_id: packet.read()
-            },
-            8 => SnowWarGameEventData::CreateSnowballEventData {
-                snow_ball_game_object_id: packet.read(),
-                human_game_object_id: packet.read(),
-                target_x: packet.read(),
-                target_y: packet.read(),
-                trajectory: packet.read()
-            },
-            11 => SnowWarGameEventData::MachineCreatesSnowballEventData {
-                snow_ball_machine_reference: packet.read()
-            },
-            12 => SnowWarGameEventData::HumanGetsSnowballsFromMachineEventData {
-                human_game_object_id: packet.read(),
-                snow_ball_machine_reference: packet.read()
-            },
-            _ => panic!("SnowWarGameEventData: Unknown type")
-        }, packet.read_index - 6)
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
         match self {
             SnowWarGameEventData::HumanLeftGameEventData {
-                human_game_object_id
-            } => (
-                1i32, *human_game_object_id
-            ).to_packet(),
+                human_game_object_id,
+            } => (1i32, *human_game_object_id).to_packet(),
             SnowWarGameEventData::NewMoveTargetEventData {
-                human_game_object_id, x, y
-            } => (
-                2i32, *human_game_object_id, *x, *y
-            ).to_packet(),
+                human_game_object_id,
+                x,
+                y,
+            } => (2i32, *human_game_object_id, *x, *y).to_packet(),
             SnowWarGameEventData::HumanThrowsSnowballAtHumanEventData {
-                human_game_object_id, target_human_game_object_id, trajectory
+                human_game_object_id,
+                target_human_game_object_id,
+                trajectory,
             } => (
-                3i32, *human_game_object_id, *target_human_game_object_id, *trajectory
-            ).to_packet(),
+                3i32,
+                *human_game_object_id,
+                *target_human_game_object_id,
+                *trajectory,
+            )
+                .to_packet(),
             SnowWarGameEventData::HumanThrowsSnowballAtPositionEventData {
-                human_game_object_id, target_x, target_y, trajectory
+                human_game_object_id,
+                target_x,
+                target_y,
+                trajectory,
             } => (
-                4i32, *human_game_object_id, *target_x, *target_y, *trajectory
-            ).to_packet(),
+                4i32,
+                *human_game_object_id,
+                *target_x,
+                *target_y,
+                *trajectory,
+            )
+                .to_packet(),
             SnowWarGameEventData::HumanStartsToMakeASnowballEventData {
-                human_game_object_id
-            } => (
-                7i32, *human_game_object_id
-            ).to_packet(),
+                human_game_object_id,
+            } => (7i32, *human_game_object_id).to_packet(),
             SnowWarGameEventData::CreateSnowballEventData {
-                snow_ball_game_object_id, human_game_object_id,
-                target_x, target_y, trajectory
+                snow_ball_game_object_id,
+                human_game_object_id,
+                target_x,
+                target_y,
+                trajectory,
             } => (
-                8i32, *snow_ball_game_object_id, *human_game_object_id,
-                *target_x, *target_y, *trajectory
-            ).to_packet(),
+                8i32,
+                *snow_ball_game_object_id,
+                *human_game_object_id,
+                *target_x,
+                *target_y,
+                *trajectory,
+            )
+                .to_packet(),
             SnowWarGameEventData::MachineCreatesSnowballEventData {
-                snow_ball_machine_reference
-            } => (
-                11i32, *snow_ball_machine_reference
-            ).to_packet(),
+                snow_ball_machine_reference,
+            } => (11i32, *snow_ball_machine_reference).to_packet(),
             SnowWarGameEventData::HumanGetsSnowballsFromMachineEventData {
-                human_game_object_id, snow_ball_machine_reference
-            } => (
-                12i32, *human_game_object_id, *snow_ball_machine_reference
-            ).to_packet()
+                human_game_object_id,
+                snow_ball_machine_reference,
+            } => (12i32, *human_game_object_id, *snow_ball_machine_reference).to_packet(),
         }
     }
 }
@@ -2709,39 +3317,39 @@ pub struct PetBreedingResultData {
     pub user_id: LegacyId,
     pub user_name: String,
     pub rarity_level: i32,
-    pub has_mutation: bool
+    pub has_mutation: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct BadgeAndPointLimit {
     pub badge_id: i32,
-    pub limit: i32
+    pub limit: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct NewUserExperienceGiftOptions {
     pub day_index: i32,
     pub step_index: i32,
-    pub options: Vec<NewUserExperienceGift>
+    pub options: Vec<NewUserExperienceGift>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct NewUserExperienceGift {
     pub thumbnail_url: String,
-    pub product_offers: Vec<NewUserExperienceGiftProduct>
+    pub product_offers: Vec<NewUserExperienceGiftProduct>,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct NewUserExperienceGiftProduct {
     pub product_code: String,
-    pub localization_key: String
+    pub localization_key: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct MarketplaceItemStatsData {
     pub day_offset: i32,
     pub average_price: i32,
-    pub sold_amount: i32
+    pub sold_amount: i32,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -2755,11 +3363,14 @@ pub struct MarketPlaceOffer {
     pub price: i32,
     pub time_left_minutes: i32,
     pub average_price: i32,
-    pub offer_count: i32
+    pub offer_count: i32,
 }
 
 impl PacketVariable for MarketPlaceOffer {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         let mut packet = HPacket::from_header_id_and_bytes(0, bytes);
 
         let (offer_id, status) = packet.read();
@@ -2776,31 +3387,32 @@ impl PacketVariable for MarketPlaceOffer {
         } else if furni_type == 3 {
             furni_id = packet.read();
             stuff_data = StuffData::EmptyStuffData {
-                unique_serial_data: packet.read()
+                unique_serial_data: packet.read(),
             }
         }
         let (price, time_left_minutes, average_price) = packet.read();
 
-        (Self {
-            offer_id,
-            furni_id,
-            furni_type,
-            extra_data,
-            stuff_data,
-            price,
-            status,
-            time_left_minutes,
-            average_price,
-            offer_count: -1
-        }, packet.read_index - 6)
+        (
+            Self {
+                offer_id,
+                furni_id,
+                furni_type,
+                extra_data,
+                stuff_data,
+                price,
+                status,
+                time_left_minutes,
+                average_price,
+                offer_count: -1,
+            },
+            packet.read_index - 6,
+        )
     }
 
     fn to_packet(&self) -> Vec<u8> {
         let mut packet = HPacket::from_header_id(0);
 
-        packet.append((
-            self.offer_id, self.status, self.furni_type
-        ));
+        packet.append((self.offer_id, self.status, self.furni_type));
         if self.furni_type == 1 {
             packet.append((self.furni_id, self.stuff_data.clone()));
         } else if self.furni_type == 2 {
@@ -2808,9 +3420,7 @@ impl PacketVariable for MarketPlaceOffer {
         } else if self.furni_type == 3 {
             packet.append((self.furni_id, self.stuff_data.get_unique_serial_data()));
         }
-        packet.append((
-            self.price, self.time_left_minutes, self.average_price
-        ));
+        packet.append((self.price, self.time_left_minutes, self.average_price));
 
         packet.get_bytes()[6..].to_vec()
     }
@@ -2820,30 +3430,25 @@ impl PacketVariable for MarketPlaceOffer {
 pub struct ClassifiedUser {
     pub id: LegacyId,
     pub name: String,
-    pub user_type: String
+    pub user_type: String,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct NewUserExperienceGetGiftsSelection {
     pub day_index: i32,
     pub step_index: i32,
-    pub gift_index: i32
+    pub gift_index: i32,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct UpdateForumReadMarkerData {
     pub group_id: LegacyId,
     pub message_count: i32,
-    pub has_unread_messages: bool
+    pub has_unread_messages: bool,
 }
 
 #[derive(Clone, Debug, Default, PacketVariable, PartialEq)]
 pub struct CallForHelpFromIMMessage {
     pub user_id: LegacyId,
-    pub message: String
+    pub message: String,
 }
-
-
-
-
-

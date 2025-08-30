@@ -6,7 +6,7 @@ pub struct HMessage {
     packet: HPacket,
     index: i32,
     direction: HDirection,
-    pub blocked: bool
+    pub blocked: bool,
 }
 
 impl HMessage {
@@ -17,7 +17,7 @@ impl HMessage {
             packet: HPacket::from_string(parts[3..].join("\t")),
             index: parts[1].parse::<i32>().unwrap(),
             direction: parts[2].parse::<HDirection>().unwrap(),
-            blocked: parts[0] == "1"
+            blocked: parts[0] == "1",
         }
     }
 
@@ -26,7 +26,7 @@ impl HMessage {
             packet: HPacket::from_packet(message.packet),
             index: message.index,
             direction: message.direction,
-            blocked: message.blocked
+            blocked: message.blocked,
         }
     }
 
@@ -35,7 +35,7 @@ impl HMessage {
             packet,
             direction,
             index,
-            blocked: false
+            blocked: false,
         }
     }
 
@@ -56,6 +56,12 @@ impl HMessage {
     }
 
     pub fn stringify(&mut self) -> String {
-        (if self.blocked { "1" } else { "0" }).to_string() + "\t" + self.index.to_string().as_str() + "\t" + self.direction.to_string().as_str() + "\t" + self.packet.stringify().as_str()
+        (if self.blocked { "1" } else { "0" }).to_string()
+            + "\t"
+            + self.index.to_string().as_str()
+            + "\t"
+            + self.direction.to_string().as_str()
+            + "\t"
+            + self.packet.stringify().as_str()
     }
 }

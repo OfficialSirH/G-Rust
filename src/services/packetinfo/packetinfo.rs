@@ -9,5 +9,5 @@ pub struct PacketInfo {
     pub name: String,
     pub structure: String,
     pub destination: HDirection,
-    pub source: String
+    pub source: String,
 }

@@ -1,12 +1,12 @@
 use darling::FromDeriveInput;
 use proc_macro::TokenStream;
 use quote::quote;
-use syn::{ parse_macro_input, DeriveInput };
+use syn::{parse_macro_input, DeriveInput};
 
 #[derive(FromDeriveInput, Default)]
 #[darling(default, attributes(to))]
 struct Opts {
-    direction: Option<u8>
+    direction: Option<u8>,
 }
 
 #[proc_macro_derive(BaseParser, attributes(to))]

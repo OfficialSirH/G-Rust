@@ -1,7 +1,7 @@
+use super::packetvariable::PacketVariable;
+use crate::misc::hclient::{HClient, CUR_CLIENT};
 use std::fmt::{Debug, Display, Formatter};
 use std::ops::*;
-use crate::misc::hclient::{HClient, CUR_CLIENT};
-use super::packetvariable::PacketVariable;
 
 /**
  * Behaves like an i32 when connected to Flash or Nitro <br>
@@ -149,7 +149,10 @@ impl_legacy_bitwise! {
 }
 
 impl PacketVariable for LegacyId {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         if *CUR_CLIENT.lock().unwrap() == HClient::Unity {
             (Self(i64::from_packet(bytes).0), 8)
         } else {
@@ -167,7 +170,10 @@ impl PacketVariable for LegacyId {
 }
 
 impl PacketVariable for LegacyLength {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         if *CUR_CLIENT.lock().unwrap() == HClient::Unity {
             (Self(i16::from_packet(bytes).0 as i32), 8)
         } else {
@@ -185,7 +191,10 @@ impl PacketVariable for LegacyLength {
 }
 
 impl PacketVariable for LegacyStringId {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         if *CUR_CLIENT.lock().unwrap() == HClient::Unity {
             (Self(i64::from_packet(bytes).0), 8)
         } else {
@@ -198,14 +207,16 @@ impl PacketVariable for LegacyStringId {
         if *CUR_CLIENT.lock().unwrap() == HClient::Unity {
             (self.0).to_packet()
         } else {
-            let res = (self.0.to_string()).to_packet();
-            res
+            (self.0.to_string()).to_packet()
         }
     }
 }
 
 impl PacketVariable for LegacyDouble {
-    fn from_packet(bytes: Vec<u8>) -> (Self, usize) where Self: Sized {
+    fn from_packet(bytes: Vec<u8>) -> (Self, usize)
+    where
+        Self: Sized,
+    {
         if *CUR_CLIENT.lock().unwrap() == HClient::Unity {
             (Self(f64::from_packet(bytes).0), 8)
         } else {
@@ -218,8 +229,7 @@ impl PacketVariable for LegacyDouble {
         if *CUR_CLIENT.lock().unwrap() == HClient::Unity {
             (self.0).to_packet()
         } else {
-            let res = (self.0.to_string()).to_packet();
-            res
+            (self.0.to_string()).to_packet()
         }
     }
 }

@@ -19,17 +19,15 @@ fn impl_packet_variable(ast: &syn::DeriveInput) -> Tokens {
     let name = &ast.ident;
 
     match &ast.body {
-        Body::Struct(VariantData::Struct(fields)) => {
-            impl_struct_derive(name, fields)
-        },
+        Body::Struct(VariantData::Struct(fields)) => impl_struct_derive(name, fields),
         _ => {
             panic!("Packet Variable derive not supported for this type");
         }
     }
 }
 
-fn impl_struct_derive(name: &Ident, fields: &Vec<Field>) -> Tokens {
-    let from_idents = fields.iter().map(| f | &f.ident);
+fn impl_struct_derive(name: &Ident, fields: &[Field]) -> Tokens {
+    let from_idents = fields.iter().map(|f| &f.ident);
     let to_idents = from_idents.clone();
 
     quote! {

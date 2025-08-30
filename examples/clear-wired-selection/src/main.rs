@@ -1,5 +1,8 @@
 use g_rust::extension::extension::{Extension, ExtensionInfo};
-use g_rust::extension::parsers::incoming::{CloseConnection, WiredFurniAction, WiredFurniAddon, WiredFurniCondition, WiredFurniSelector, WiredFurniTrigger, WiredSaveSuccess};
+use g_rust::extension::parsers::incoming::{
+    CloseConnection, WiredFurniAction, WiredFurniAddon, WiredFurniCondition, WiredFurniSelector,
+    WiredFurniTrigger, WiredSaveSuccess,
+};
 use g_rust::extension::parsers::outgoing::Chat;
 use g_rust::extension::parsers::subparsers::SelectorDefinition;
 use g_rust::protocol::hmessage::HMessage;
@@ -10,7 +13,7 @@ struct ClearOpenWired {
     last_opened_condition: Option<WiredFurniCondition>,
     last_opened_action: Option<WiredFurniAction>,
     last_opened_trigger: Option<WiredFurniTrigger>,
-    last_opened_addon: Option<WiredFurniAddon>
+    last_opened_addon: Option<WiredFurniAddon>,
 }
 
 impl ClearOpenWired {
@@ -71,31 +74,55 @@ fn on_chat(ext: &mut Extension<ClearOpenWired>, _msg: &mut HMessage, chat: &mut 
     }
 }
 
-fn on_save_success(ext: &mut Extension<ClearOpenWired>, _msg: &mut HMessage, _: &mut WiredSaveSuccess) {
+fn on_save_success(
+    ext: &mut Extension<ClearOpenWired>,
+    _msg: &mut HMessage,
+    _: &mut WiredSaveSuccess,
+) {
     ext.globals.clear()
 }
 
-fn on_selector_def(ext: &mut Extension<ClearOpenWired>, _msg: &mut HMessage, selector: &mut WiredFurniSelector) {
+fn on_selector_def(
+    ext: &mut Extension<ClearOpenWired>,
+    _msg: &mut HMessage,
+    selector: &mut WiredFurniSelector,
+) {
     ext.globals.clear();
     ext.globals.last_opened_selector = Some(selector.clone());
 }
 
-fn on_condition_def(ext: &mut Extension<ClearOpenWired>, _msg: &mut HMessage, condition: &mut WiredFurniCondition) {
+fn on_condition_def(
+    ext: &mut Extension<ClearOpenWired>,
+    _msg: &mut HMessage,
+    condition: &mut WiredFurniCondition,
+) {
     ext.globals.clear();
     ext.globals.last_opened_condition = Some(condition.clone());
 }
 
-fn on_action_def(ext: &mut Extension<ClearOpenWired>, _msg: &mut HMessage, action: &mut WiredFurniAction) {
+fn on_action_def(
+    ext: &mut Extension<ClearOpenWired>,
+    _msg: &mut HMessage,
+    action: &mut WiredFurniAction,
+) {
     ext.globals.clear();
     ext.globals.last_opened_action = Some(action.clone());
 }
 
-fn on_trigger_def(ext: &mut Extension<ClearOpenWired>, _msg: &mut HMessage, trigger: &mut WiredFurniTrigger) {
+fn on_trigger_def(
+    ext: &mut Extension<ClearOpenWired>,
+    _msg: &mut HMessage,
+    trigger: &mut WiredFurniTrigger,
+) {
     ext.globals.clear();
     ext.globals.last_opened_trigger = Some(trigger.clone());
 }
 
-fn on_addon_def(ext: &mut Extension<ClearOpenWired>, _msg: &mut HMessage, addon: &mut WiredFurniAddon) {
+fn on_addon_def(
+    ext: &mut Extension<ClearOpenWired>,
+    _msg: &mut HMessage,
+    addon: &mut WiredFurniAddon,
+) {
     ext.globals.clear();
     ext.globals.last_opened_addon = Some(addon.clone());
 }

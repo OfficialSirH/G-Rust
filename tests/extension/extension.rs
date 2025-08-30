@@ -1,5 +1,6 @@
-use std::sync::{Arc, RwLock};
+use std::sync::{Arc, Mutex};
 use std::thread;
+use std::time::Duration;
 
 use g_rust::extension::extension::Extension;
 use g_rust::extension::parsers::baseparser::BaseParser;
@@ -10,30 +11,31 @@ use g_rust::misc::connectioninfo::ConnectionInfo;
 use g_rust::misc::hostinfo::HostInfo;
 use g_rust::protocol::hdirection::HDirection;
 use g_rust::protocol::hmessage::HMessage;
-use g_rust::protocol::hpacket::HPacket;
 
 #[derive(Debug, Default)]
 struct Test {}
 
 #[test]
-fn test_run_loop() {
+fn test_read_loop() {
     let mut ext: Extension<Test> = Extension::new();
     ext.args = vec!["-p".to_string(), "9092".to_string()];
     ext.info.name = String::from("G-Rust test");
-    ext.run();
-    let ext_lock = Arc::new(RwLock::new(ext));
+    ext.connect();
+    let ext_lock = Arc::new(Mutex::new(ext));
     let ext_reader = ext_lock.clone();
     thread::spawn(move || {
-        if let Ok(ext_access) = ext_reader.try_read() {
+        thread::sleep(Duration::from_secs(2));
+        if let Ok(ext_access) = ext_reader.lock() {
             ext_access.send(UpdateFigureData {
                 figure_string: "figure".to_string(),
                 gender: "gender".to_string(),
             });
         }
     });
+
     loop {
-        if let Ok(mut ext_access) = ext_lock.try_write() {
-            ext_access.read();
+        if let Ok(mut guard) = ext_lock.try_lock() {
+            guard.read();
         }
     }
 }
@@ -50,7 +52,11 @@ fn test_connection() {
     ext.on_click(on_click);
     ext.intercept_raw(incoming::Chat::get_direction(), "Chat", on_chat);
     ext.intercept(on_user_update);
-    ext.run();
+    ext.connect();
+
+    loop {
+        ext.read();
+    }
 }
 
 fn on_init(ext: &mut Extension<Test>) {
@@ -60,7 +66,7 @@ fn on_init(ext: &mut Extension<Test>) {
 
 fn on_connect(ext: &mut Extension<Test>, info: ConnectionInfo) {
     println!("{info:?}");
-    let packet_info_manager = ext.get_packet_info_manager().unwrap();
+    let packet_info_manager = ext.get_packet_info_manager().as_ref().unwrap();
     // println!("Chatinfo: {packet_info_manager:?}");
     let chat_info = packet_info_manager
         .clone()
@@ -89,7 +95,7 @@ fn on_click(ext: &mut Extension<Test>) {
     });
 }
 
-fn on_flags(ext: &mut Extension<Test>, flags: Vec<String>) {
+fn on_flags(_ext: &mut Extension<Test>, flags: Vec<String>) {
     println!("Flags: {flags:?}");
 }
 
@@ -105,10 +111,14 @@ fn test_intercept() {
     ext.args = vec!["-p".to_string(), "9092".to_string()];
     ext.info.name = String::from("G-Rust test");
     ext.intercept(on_user_update);
-    ext.run();
+    ext.connect();
+
+    loop {
+        ext.read();
+    }
 }
 
-fn on_user_update(_ext: &mut Extension<Test>, msg: &mut HMessage, user_update: &mut UserUpdate) {
+fn on_user_update(_ext: &mut Extension<Test>, _msg: &mut HMessage, user_update: &mut UserUpdate) {
     println!("{user_update:?}");
 }
 

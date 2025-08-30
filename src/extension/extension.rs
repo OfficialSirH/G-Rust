@@ -13,7 +13,7 @@ use crate::protocol::vars::packetvariable::PacketVariable;
 use crate::services::packetinfo::packetinfomanager::PacketInfoManager;
 use std::collections::HashMap;
 use std::env;
-use std::fmt::{Debug, Error, Formatter};
+use std::fmt::{Debug, Formatter};
 
 macro_rules! trigger_listeners {
     ($listener:expr$(, $args:expr)*) => {
@@ -46,6 +46,8 @@ impl Default for ExtensionInfo {
     }
 }
 
+type Listener<T> = Box<dyn Fn(&mut T, &mut HMessage) + Send + Sync>;
+
 pub struct Extension<W: Debug + Default> {
     pub info: ExtensionInfo,
     pub args: Vec<String>,
@@ -64,12 +66,8 @@ pub struct Extension<W: Debug + Default> {
     on_host_info_update: Vec<fn(&mut Self, HostInfo)>,
     on_socket_disconnect: Vec<fn(&mut Self)>,
 
-    intercepts_by_id:
-        HashMap<HDirection, HashMap<i16, Vec<Box<dyn Fn(&mut Self, &mut HMessage) + Send + Sync>>>>,
-    intercepts_by_name: HashMap<
-        HDirection,
-        HashMap<String, Vec<Box<dyn Fn(&mut Self, &mut HMessage) + Send + Sync>>>,
-    >,
+    intercepts_by_id: HashMap<HDirection, HashMap<i16, Vec<Listener<Self>>>>,
+    intercepts_by_name: HashMap<HDirection, HashMap<String, Vec<Listener<Self>>>>,
 
     flag_callback: Option<fn(&mut Self, Vec<String>)>,
 }
@@ -81,6 +79,12 @@ impl<W: Debug + Default> Debug for Extension<W> {
             .field("args", &self.args)
             .field("globals", &self.globals)
             .finish()
+    }
+}
+
+impl<W: Debug + Default + 'static> Default for Extension<W> {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -123,51 +127,22 @@ impl<W: Debug + Default + 'static> Extension<W> {
         String::new()
     }
 
-    // pub fn run(&mut self) {
-    //     if self.connection.is_none() {
-    //         self.connection = Some(GEarthConnection::new(self.get_argument(PORT_FLAG)));
-    //         //let read_handle = thread::spawn(move || {
-    //         self.read_loop();
-    //         trigger_listeners!(self.on_socket_disconnect, self);
-    //         //});
-
-    //         //read_handle.join().unwrap();
-    //     }
-    // }
-
-    pub fn run(&mut self) {
+    pub fn connect(&mut self) {
         if self.connection.is_some() {
             return;
         }
-        self.connection = Some(GEarthConnection::new(self.get_argument(PORT_FLAG)));
-        // trigger_listeners!(self.on_socket_disconnect, self);
+        let mut connection = GEarthConnection::new(self.get_argument(PORT_FLAG));
+        connection.listen();
+        self.connection = Some(connection);
     }
 
-    pub fn get_packet_info_manager(&self) -> Option<PacketInfoManager> {
-        return self.packet_info_manager.clone();
+    pub fn get_packet_info_manager(&self) -> &Option<PacketInfoManager> {
+        &self.packet_info_manager
     }
 
-    pub fn get_host_info(&self) -> Option<HostInfo> {
-        return self.host_info.clone();
+    pub fn get_host_info(&self) -> &Option<HostInfo> {
+        &self.host_info
     }
-
-    // fn read_loop(&mut self) {
-    //     loop {
-    //         let length_bytes: Result<Vec<u8>, Error> = self.connection.clone().unwrap().read(4);
-    //         if length_bytes.is_err() {
-    //             break;
-    //         }
-    //         let length = i32::from_packet(length_bytes.clone().unwrap()).0;
-    //         let body_bytes: Result<Vec<u8>, Error> =
-    //             self.connection.clone().unwrap().read(length as u64);
-    //         if body_bytes.is_err() {
-    //             break;
-    //         }
-    //         let mut bytes = length_bytes.unwrap();
-    //         bytes.append(&mut body_bytes.unwrap());
-    //         self.on_g_packet(HPacket::from_bytes(bytes));
-    //     }
-    // }
 
     pub fn read(&mut self) {
         let Ok(mut length_bytes) = self.connection.clone().unwrap().read(4) else {
@@ -209,9 +184,9 @@ impl<W: Debug + Default + 'static> Extension<W> {
             self.info.version.clone(),
             self.info.description.clone(),
             !self.on_click.is_empty(), // onclick
-            file != "",                // file == null
-            String::from(file),        // file
-            String::from(cookie),      // cookie
+            !file.is_empty(),          // file == null
+            file,                      // file
+            cookie,                    // cookie
             true,                      // can leave
             true,                      // can delete
         ));
@@ -304,8 +279,7 @@ impl<W: Debug + Default + 'static> Extension<W> {
             Vec::new()
         };
 
-        let mut matching_listeners_by_id: Vec<Box<dyn Fn(&mut Self, &mut HMessage) + Send + Sync>> =
-            Vec::new();
+        let mut matching_listeners_by_id: Vec<Listener<Self>> = Vec::new();
         let header_id = msg.get_packet().header_id();
         let intercepts_by_id = self.intercepts_by_id.get_mut(&msg.get_destination());
         if intercepts_by_id.is_some() {
@@ -321,9 +295,7 @@ impl<W: Debug + Default + 'static> Extension<W> {
             self.intercept_raw(msg.get_destination(), header_id as i32, listener);
         }
 
-        let mut matching_listeners_by_name: Vec<
-            Box<dyn Fn(&mut Self, &mut HMessage) + Send + Sync>,
-        > = Vec::new();
+        let mut matching_listeners_by_name: Vec<Listener<Self>> = Vec::new();
         let intercepts_by_name = self.intercepts_by_name.get_mut(&msg.get_destination());
         let mut name = String::default();
         if intercepts_by_name.is_some() {
@@ -444,19 +416,19 @@ impl<W: Debug + Default + 'static> Extension<W> {
         let intercepts = if I::is_raw_habbo_header_id() {
             self.intercepts_by_id
                 .entry(direction)
-                .or_insert_with(|| HashMap::new())
+                .or_default()
                 .entry(
                     indicator
                         .get_habbo_header_id(HDirection::None, &mut PacketInfoManager::default())
                         .unwrap(),
                 )
-                .or_insert_with(|| Vec::new())
+                .or_default()
         } else {
             self.intercepts_by_name
                 .entry(direction)
-                .or_insert_with(|| HashMap::new())
+                .or_default()
                 .entry(indicator.get_habbo_header_name())
-                .or_insert_with(|| Vec::new())
+                .or_default()
         };
 
         intercepts.push(Box::new(listener));
@@ -494,7 +466,7 @@ impl<W: Debug + Default + 'static> Extension<W> {
             .unwrap()
             .write(sending_packet.get_bytes());
 
-        return true;
+        true
     }
 
     pub fn send<B: BaseParser>(&self, packet_object: B) -> bool {
@@ -564,13 +536,13 @@ impl InterceptIndicator for String {
     ) -> Option<i16> {
         let mut packet_info =
             packet_info_manager.get_packet_info_from_name(direction.clone(), self.clone());
-        if packet_info.is_some() {
-            return Some(packet_info.unwrap().header_id as i16);
+        if let Some(packet_info) = packet_info {
+            return Some(packet_info.header_id as i16);
         }
         packet_info =
             packet_info_manager.get_packet_info_from_hash(direction.clone(), self.clone());
-        if packet_info.is_some() {
-            return Some(packet_info.unwrap().header_id as i16);
+        if let Some(packet_info) = packet_info {
+            return Some(packet_info.header_id as i16);
         }
         None
     }
