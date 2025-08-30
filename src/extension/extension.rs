@@ -1,6 +1,3 @@
-use std::collections::HashMap;
-use std::env;
-use std::fmt::{Debug, Error, Formatter};
 use super::parsers::baseparser::BaseParser;
 use crate::misc::connection::GEarthConnection;
 use crate::misc::connectioninfo::ConnectionInfo;
@@ -11,9 +8,12 @@ use crate::misc::messages::*;
 use crate::protocol::hdirection::HDirection;
 use crate::protocol::hmessage::HMessage;
 use crate::protocol::hpacket::HPacket;
-use crate::protocol::vars::packetvariable::PacketVariable;
 use crate::protocol::vars::longstring::LongString;
+use crate::protocol::vars::packetvariable::PacketVariable;
 use crate::services::packetinfo::packetinfomanager::PacketInfoManager;
+use std::collections::HashMap;
+use std::env;
+use std::fmt::{Debug, Error, Formatter};
 
 macro_rules! trigger_listeners {
     ($listener:expr$(, $args:expr)*) => {
@@ -32,7 +32,7 @@ pub struct ExtensionInfo {
     pub name: String,
     pub description: String,
     pub author: String,
-    pub version: String
+    pub version: String,
 }
 
 impl Default for ExtensionInfo {
@@ -41,7 +41,7 @@ impl Default for ExtensionInfo {
             name: env::var("CARGO_PKG_NAME").unwrap_or("undefined".to_string()),
             description: env::var("CARGO_PKG_DESCRIPTION").unwrap_or("undefined".to_string()),
             author: env::var("CARGO_PKG_AUTHORS").unwrap_or("undefined".to_string()),
-            version: env::var("CARGO_PKG_VERSION").unwrap_or("undefined".to_string())
+            version: env::var("CARGO_PKG_VERSION").unwrap_or("undefined".to_string()),
         }
     }
 }
@@ -64,13 +64,17 @@ pub struct Extension<W: Debug + Default> {
     on_host_info_update: Vec<fn(&mut Self, HostInfo)>,
     on_socket_disconnect: Vec<fn(&mut Self)>,
 
-    intercepts_by_id: HashMap<HDirection, HashMap<i16, Vec<Box<dyn Fn(&mut Self, &mut HMessage) + Send + Sync>>>>,
-    intercepts_by_name: HashMap<HDirection, HashMap<String, Vec<Box<dyn Fn(&mut Self, &mut HMessage) + Send + Sync>>>>,
+    intercepts_by_id:
+        HashMap<HDirection, HashMap<i16, Vec<Box<dyn Fn(&mut Self, &mut HMessage) + Send + Sync>>>>,
+    intercepts_by_name: HashMap<
+        HDirection,
+        HashMap<String, Vec<Box<dyn Fn(&mut Self, &mut HMessage) + Send + Sync>>>,
+    >,
 
-    flag_callback: Option<fn(&mut Self, Vec<String>)>
+    flag_callback: Option<fn(&mut Self, Vec<String>)>,
 }
 
-impl <W: Debug + Default> Debug for Extension<W> {
+impl<W: Debug + Default> Debug for Extension<W> {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Extension")
             .field("info", &self.info)
@@ -80,7 +84,7 @@ impl <W: Debug + Default> Debug for Extension<W> {
     }
 }
 
-impl <W: Debug + Default + 'static> Extension<W> {
+impl<W: Debug + Default + 'static> Extension<W> {
     pub fn new() -> Self {
         Extension {
             info: ExtensionInfo::default(),
@@ -103,7 +107,7 @@ impl <W: Debug + Default + 'static> Extension<W> {
             intercepts_by_id: HashMap::new(),
             intercepts_by_name: HashMap::new(),
 
-            flag_callback: None
+            flag_callback: None,
         }
     }
 
@@ -119,41 +123,66 @@ impl <W: Debug + Default + 'static> Extension<W> {
         String::new()
     }
 
-    pub fn run(&mut self) {
-        if self.connection.is_none() {
-            self.connection = Some(GEarthConnection::new(self.get_argument(PORT_FLAG)));
-            //let read_handle = thread::spawn(move || {
-            self.read_loop();
-            trigger_listeners!(self.on_socket_disconnect, self);
-            //});
+    // pub fn run(&mut self) {
+    //     if self.connection.is_none() {
+    //         self.connection = Some(GEarthConnection::new(self.get_argument(PORT_FLAG)));
+    //         //let read_handle = thread::spawn(move || {
+    //         self.read_loop();
+    //         trigger_listeners!(self.on_socket_disconnect, self);
+    //         //});
 
-            //read_handle.join().unwrap();
+    //         //read_handle.join().unwrap();
+    //     }
+    // }
+
+    pub fn run(&mut self) {
+        if self.connection.is_some() {
+            return;
         }
+        self.connection = Some(GEarthConnection::new(self.get_argument(PORT_FLAG)));
+        // trigger_listeners!(self.on_socket_disconnect, self);
     }
 
     pub fn get_packet_info_manager(&self) -> Option<PacketInfoManager> {
-        return self.packet_info_manager.clone()
+        return self.packet_info_manager.clone();
     }
 
     pub fn get_host_info(&self) -> Option<HostInfo> {
-        return self.host_info.clone()
+        return self.host_info.clone();
     }
 
-    fn read_loop(&mut self) {
-        loop {
-            let length_bytes: Result<Vec<u8>, Error> = self.connection.clone().unwrap().read(4);
-            if length_bytes.is_err() {
-                break;
-            }
-            let length = i32::from_packet(length_bytes.clone().unwrap()).0;
-            let body_bytes: Result<Vec<u8>, Error> = self.connection.clone().unwrap().read(length as u64);
-            if body_bytes.is_err() {
-                break;
-            }
-            let mut bytes = length_bytes.unwrap();
-            bytes.append(&mut body_bytes.unwrap());
-            self.on_g_packet(HPacket::from_bytes(bytes));
-        }
+    // fn read_loop(&mut self) {
+    //     loop {
+    //         let length_bytes: Result<Vec<u8>, Error> = self.connection.clone().unwrap().read(4);
+    //         if length_bytes.is_err() {
+    //             break;
+    //         }
+    //         let length = i32::from_packet(length_bytes.clone().unwrap()).0;
+    //         let body_bytes: Result<Vec<u8>, Error> =
+    //             self.connection.clone().unwrap().read(length as u64);
+    //         if body_bytes.is_err() {
+    //             break;
+    //         }
+    //         let mut bytes = length_bytes.unwrap();
+    //         bytes.append(&mut body_bytes.unwrap());
+    //         self.on_g_packet(HPacket::from_bytes(bytes));
+    //     }
+    // }
+
+    pub fn read(&mut self) {
+        let Ok(mut length_bytes) = self.connection.clone().unwrap().read(4) else {
+            trigger_listeners!(self.on_socket_disconnect, self);
+            return;
+        };
+
+        let (length, _) = i32::from_packet(length_bytes.clone());
+        let Ok(mut body_bytes) = self.connection.clone().unwrap().read(length as u64) else {
+            trigger_listeners!(self.on_socket_disconnect, self);
+            return;
+        };
+
+        length_bytes.append(&mut body_bytes);
+        self.on_g_packet(HPacket::from_bytes(length_bytes));
     }
 
     fn on_g_packet(&mut self, mut packet: HPacket) {
@@ -166,7 +195,7 @@ impl <W: Debug + Default + 'static> Extension<W> {
             IncomingMessageIds::ON_DOUBLE_CLICK => self.on_double_click_packet(),
             IncomingMessageIds::PACKET_INTERCEPT => self.on_packet_intercept_packet(packet),
             IncomingMessageIds::UPDATE_HOST_INFO => self.on_update_host_info_packet(packet),
-            _ => println!("Unknown incoming message")
+            _ => println!("Unknown incoming message"),
         }
     }
 
@@ -180,11 +209,11 @@ impl <W: Debug + Default + 'static> Extension<W> {
             self.info.version.clone(),
             self.info.description.clone(),
             !self.on_click.is_empty(), // onclick
-            file != "", // file == null
-            String::from(file), // file
-            String::from(cookie), // cookie
-            true, // can leave
-            true // can delete
+            file != "",                // file == null
+            String::from(file),        // file
+            String::from(cookie),      // cookie
+            true,                      // can leave
+            true,                      // can delete
         ));
         self.connection.clone().unwrap().write(response.get_bytes());
     }
@@ -222,12 +251,19 @@ impl <W: Debug + Default + 'static> Extension<W> {
 
     fn on_init_packet(&mut self, mut packet: HPacket) {
         (self.delayed_init, self.host_info) = packet.read();
-        trigger_listeners!(self.on_host_info_update, self, self.host_info.clone().unwrap());
+        trigger_listeners!(
+            self.on_host_info_update,
+            self,
+            self.host_info.clone().unwrap()
+        );
         if !self.delayed_init {
             trigger_listeners!(self.on_init, self);
         }
 
-        self.connection.clone().unwrap().write_to_console_formatted(format!("Extension \"{}\" successfully initialized", self.info.name), ConsoleColour::Green);
+        self.connection.clone().unwrap().write_to_console_formatted(
+            format!("Extension \"{}\" successfully initialized", self.info.name),
+            ConsoleColour::Green,
+        );
     }
 
     fn on_double_click_packet(&mut self) {
@@ -243,23 +279,33 @@ impl <W: Debug + Default + 'static> Extension<W> {
         let mut response_packet = HPacket::from_header_id(OutgoingMessageIds::MANIPULATED_PACKET);
         response_packet.append(LongString(h_message.stringify()));
 
-        self.connection.clone().unwrap().write(response_packet.get_bytes());
+        self.connection
+            .clone()
+            .unwrap()
+            .write(response_packet.get_bytes());
     }
 
     fn modify_message(&mut self, msg: &mut HMessage) {
         let names_and_hashes: Vec<String> = if self.packet_info_manager.is_some() {
-            let packet_infos = self.packet_info_manager.clone().unwrap()
+            let packet_infos = self
+                .packet_info_manager
+                .clone()
+                .unwrap()
                 .get_all_packet_info_from_header_id(
                     msg.get_destination(),
-                    msg.get_packet().header_id() as i32
+                    msg.get_packet().header_id() as i32,
                 );
-            packet_infos.iter()
-                .flat_map(| packet_info | vec![packet_info.name.clone(), packet_info.hash.clone()])
-                .filter(| n | n != "NULL")
+            packet_infos
+                .iter()
+                .flat_map(|packet_info| vec![packet_info.name.clone(), packet_info.hash.clone()])
+                .filter(|n| n != "NULL")
                 .collect()
-        } else { Vec::new() };
+        } else {
+            Vec::new()
+        };
 
-        let mut matching_listeners_by_id: Vec<Box<dyn Fn(&mut Self, &mut HMessage) + Send + Sync>> = Vec::new();
+        let mut matching_listeners_by_id: Vec<Box<dyn Fn(&mut Self, &mut HMessage) + Send + Sync>> =
+            Vec::new();
         let header_id = msg.get_packet().header_id();
         let intercepts_by_id = self.intercepts_by_id.get_mut(&msg.get_destination());
         if intercepts_by_id.is_some() {
@@ -275,7 +321,9 @@ impl <W: Debug + Default + 'static> Extension<W> {
             self.intercept_raw(msg.get_destination(), header_id as i32, listener);
         }
 
-        let mut matching_listeners_by_name: Vec<Box<dyn Fn(&mut Self, &mut HMessage) + Send + Sync>> = Vec::new();
+        let mut matching_listeners_by_name: Vec<
+            Box<dyn Fn(&mut Self, &mut HMessage) + Send + Sync>,
+        > = Vec::new();
         let intercepts_by_name = self.intercepts_by_name.get_mut(&msg.get_destination());
         let mut name = String::default();
         if intercepts_by_name.is_some() {
@@ -295,15 +343,25 @@ impl <W: Debug + Default + 'static> Extension<W> {
 
     fn on_update_host_info_packet(&mut self, mut packet: HPacket) {
         self.host_info = packet.read();
-        trigger_listeners!(self.on_host_info_update, self, self.host_info.clone().unwrap());
+        trigger_listeners!(
+            self.on_host_info_update,
+            self,
+            self.host_info.clone().unwrap()
+        );
     }
 
     pub fn write_to_console(&self, s: String) {
-        self.connection.clone().expect("Extension not connected yet...").write_to_console(format!("[{}] {s}", self.info.name));
+        self.connection
+            .clone()
+            .expect("Extension not connected yet...")
+            .write_to_console(format!("[{}] {s}", self.info.name));
     }
 
     pub fn write_to_console_formatted(&self, s: String, colour: ConsoleColour) {
-        self.connection.clone().expect("Extension not connected yet...").write_to_console_formatted(format!("[{}] {s}", self.info.name), colour);
+        self.connection
+            .clone()
+            .expect("Extension not connected yet...")
+            .write_to_console_formatted(format!("[{}] {s}", self.info.name), colour);
     }
 
     pub fn on_init(&mut self, listener: fn(ext: &mut Self)) {
@@ -337,19 +395,35 @@ impl <W: Debug + Default + 'static> Extension<W> {
     pub fn request_flags(&mut self, callback: fn(ext: &mut Self, flags: Vec<String>)) {
         self.flag_callback = Some(callback);
         let request_packet = HPacket::from_header_id(OutgoingMessageIds::REQUEST_FLAGS);
-        self.connection.clone().unwrap().write(request_packet.get_bytes());
+        self.connection
+            .clone()
+            .unwrap()
+            .write(request_packet.get_bytes());
     }
 
-    pub fn intercept<T: BaseParser + 'static>(&mut self, listener: fn(ext: &mut Self, msg: &mut HMessage, object: &mut T)) {
-        self.intercept_raw(T::get_direction(), T::get_packet_name(), Self::wrap_listener(listener));
+    pub fn intercept<T: BaseParser + 'static>(
+        &mut self,
+        listener: fn(ext: &mut Self, msg: &mut HMessage, object: &mut T),
+    ) {
+        self.intercept_raw(
+            T::get_direction(),
+            T::get_packet_name(),
+            Self::wrap_listener(listener),
+        );
     }
 
-    pub fn intercept_by_id<T: BaseParser + 'static>(&mut self, id: i32, listener: fn(ext: &mut Self, msg: &mut HMessage, object: &mut T)) {
+    pub fn intercept_by_id<T: BaseParser + 'static>(
+        &mut self,
+        id: i32,
+        listener: fn(ext: &mut Self, msg: &mut HMessage, object: &mut T),
+    ) {
         self.intercept_raw(T::get_direction(), id, Self::wrap_listener(listener));
     }
 
-    fn wrap_listener<T: BaseParser + 'static>(listener: fn(ext: &mut Self, msg: &mut HMessage, object: &mut T)) -> impl Fn(&mut Self, &mut HMessage) + 'static {
-        move | ext: &mut Self, msg: &mut HMessage | {
+    fn wrap_listener<T: BaseParser + 'static>(
+        listener: fn(ext: &mut Self, msg: &mut HMessage, object: &mut T),
+    ) -> impl Fn(&mut Self, &mut HMessage) + 'static {
+        move |ext: &mut Self, msg: &mut HMessage| {
             let mut original_packet = msg.get_packet().clone();
             let mut object: T = original_packet.read();
             let original_object = object.clone();
@@ -361,19 +435,28 @@ impl <W: Debug + Default + 'static> Extension<W> {
         }
     }
 
-    pub fn intercept_raw<I: InterceptIndicator>(&mut self, direction: HDirection, indicator: I, listener: impl Fn(&mut Self, &mut HMessage) + Send + Sync + 'static) {
+    pub fn intercept_raw<I: InterceptIndicator>(
+        &mut self,
+        direction: HDirection,
+        indicator: I,
+        listener: impl Fn(&mut Self, &mut HMessage) + Send + Sync + 'static,
+    ) {
         let intercepts = if I::is_raw_habbo_header_id() {
             self.intercepts_by_id
                 .entry(direction)
                 .or_insert_with(|| HashMap::new())
-                .entry(indicator.get_habbo_header_id(HDirection::None, &mut PacketInfoManager::default()).unwrap())
-                .or_insert_with( || Vec::new())
+                .entry(
+                    indicator
+                        .get_habbo_header_id(HDirection::None, &mut PacketInfoManager::default())
+                        .unwrap(),
+                )
+                .or_insert_with(|| Vec::new())
         } else {
             self.intercepts_by_name
                 .entry(direction)
                 .or_insert_with(|| HashMap::new())
                 .entry(indicator.get_habbo_header_name())
-                .or_insert_with( || Vec::new())
+                .or_insert_with(|| Vec::new())
         };
 
         intercepts.push(Box::new(listener));
@@ -394,7 +477,8 @@ impl <W: Debug + Default + 'static> Extension<W> {
 
         if !packet.is_complete()
             && self.packet_info_manager.clone().is_some()
-            && packet.can_complete(self.packet_info_manager.clone().unwrap()) {
+            && packet.can_complete(self.packet_info_manager.clone().unwrap())
+        {
             packet.complete_packet(self.packet_info_manager.clone().unwrap());
         }
         if !packet.is_complete() {
@@ -405,7 +489,10 @@ impl <W: Debug + Default + 'static> Extension<W> {
         sending_packet.append((direction as u8, packet.bytes_length() as i32));
         sending_packet.append_bytes(packet.get_bytes());
 
-        self.connection.clone().unwrap().write(sending_packet.get_bytes());
+        self.connection
+            .clone()
+            .unwrap()
+            .write(sending_packet.get_bytes());
 
         return true;
     }
@@ -419,7 +506,10 @@ impl <W: Debug + Default + 'static> Extension<W> {
             return false;
         }
 
-        let packet_info = self.packet_info_manager.clone().unwrap()
+        let packet_info = self
+            .packet_info_manager
+            .clone()
+            .unwrap()
             .get_packet_info_from_name(B::get_direction(), B::get_packet_name());
 
         if packet_info.is_none() {
@@ -441,9 +531,18 @@ impl <W: Debug + Default + 'static> Extension<W> {
 }
 
 pub trait InterceptIndicator {
-    fn get_habbo_header_id(&self, direction: HDirection, packet_info_manager: &mut PacketInfoManager) -> Option<i16>;
+    fn get_habbo_header_id(
+        &self,
+        direction: HDirection,
+        packet_info_manager: &mut PacketInfoManager,
+    ) -> Option<i16>;
 
-    fn matches_habbo_header_id(&self, direction: HDirection, packet_info_manager: &mut PacketInfoManager, header_id: i16) -> bool {
+    fn matches_habbo_header_id(
+        &self,
+        direction: HDirection,
+        packet_info_manager: &mut PacketInfoManager,
+        header_id: i16,
+    ) -> bool {
         let id = self.get_habbo_header_id(direction, packet_info_manager);
         id.is_some() && id.unwrap() == header_id
     }
@@ -458,12 +557,18 @@ pub trait InterceptIndicator {
 }
 
 impl InterceptIndicator for String {
-    fn get_habbo_header_id(&self, direction: HDirection, packet_info_manager: &mut PacketInfoManager) -> Option<i16> {
-        let mut packet_info = packet_info_manager.get_packet_info_from_name(direction.clone(), self.clone());
+    fn get_habbo_header_id(
+        &self,
+        direction: HDirection,
+        packet_info_manager: &mut PacketInfoManager,
+    ) -> Option<i16> {
+        let mut packet_info =
+            packet_info_manager.get_packet_info_from_name(direction.clone(), self.clone());
         if packet_info.is_some() {
             return Some(packet_info.unwrap().header_id as i16);
         }
-        packet_info = packet_info_manager.get_packet_info_from_hash(direction.clone(), self.clone());
+        packet_info =
+            packet_info_manager.get_packet_info_from_hash(direction.clone(), self.clone());
         if packet_info.is_some() {
             return Some(packet_info.unwrap().header_id as i16);
         }
@@ -476,8 +581,13 @@ impl InterceptIndicator for String {
 }
 
 impl InterceptIndicator for &str {
-    fn get_habbo_header_id(&self, direction: HDirection, packet_info_manager: &mut PacketInfoManager) -> Option<i16> {
-        self.to_string().get_habbo_header_id(direction, packet_info_manager)
+    fn get_habbo_header_id(
+        &self,
+        direction: HDirection,
+        packet_info_manager: &mut PacketInfoManager,
+    ) -> Option<i16> {
+        self.to_string()
+            .get_habbo_header_id(direction, packet_info_manager)
     }
 
     fn get_habbo_header_name(&self) -> String {
@@ -486,7 +596,11 @@ impl InterceptIndicator for &str {
 }
 
 impl InterceptIndicator for i32 {
-    fn get_habbo_header_id(&self, _direction: HDirection, _packet_info_manager: &mut PacketInfoManager) -> Option<i16> {
+    fn get_habbo_header_id(
+        &self,
+        _direction: HDirection,
+        _packet_info_manager: &mut PacketInfoManager,
+    ) -> Option<i16> {
         Some(*self as i16)
     }
 
