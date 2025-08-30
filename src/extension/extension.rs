@@ -145,13 +145,17 @@ impl<W: Debug + Default + 'static> Extension<W> {
     }
 
     pub fn read(&mut self) {
-        let Ok(mut length_bytes) = self.connection.clone().unwrap().read(4) else {
+        let Some(mut length_bytes) = self.connection.clone().unwrap().read(4) else {
             trigger_listeners!(self.on_socket_disconnect, self);
             return;
         };
 
+        if length_bytes.len() == 0 {
+            return;
+        }
+
         let (length, _) = i32::from_packet(length_bytes.clone());
-        let Ok(mut body_bytes) = self.connection.clone().unwrap().read(length as u64) else {
+        let Some(mut body_bytes) = self.connection.clone().unwrap().read(length as u64) else {
             trigger_listeners!(self.on_socket_disconnect, self);
             return;
         };

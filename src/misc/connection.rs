@@ -2,7 +2,7 @@ use super::consoleformat::ConsoleColour;
 use super::messages::OutgoingMessageIds;
 use crate::protocol::hpacket::HPacket;
 use std::collections::VecDeque;
-use std::fmt::{Debug, Error};
+use std::fmt::Debug;
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::sync::{Arc, Mutex};
@@ -58,18 +58,21 @@ impl GEarthConnection {
         });
     }
 
-    pub fn read(self, length: u64) -> Result<Vec<u8>, Error> {
+    pub fn read(self, length: u64) -> Option<Vec<u8>> {
         let mut queue = self.queue.lock().unwrap();
         if queue.len() < length as usize {
-            return Err(Error);
+            return Some(Default::default());
         }
 
         let mut bytes = Vec::with_capacity(length as usize);
         for _ in 0..length {
-            bytes.push(queue.pop_front().unwrap());
+            let Some(byte) = queue.pop_front() else {
+                return None;
+            };
+            bytes.push(byte);
         }
 
-        Ok(bytes)
+        Some(bytes)
     }
 
     pub fn write(self, bytes: Vec<u8>) {
